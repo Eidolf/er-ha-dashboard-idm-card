@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Dark Glassmorphism Background Gradient -->
+    <radialGradient id="bgGrad" cx="50%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#090d16" />
+    </radialGradient>
+
+    <!-- Warm Heating Flow Gradient -->
+    <linearGradient id="warmGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff3366" />
+      <stop offset="50%" stop-color="#ff6b00" />
+      <stop offset="100%" stop-color="#ffaa00" />
+    </linearGradient>
+
+    <!-- Cold Cooling Flow Gradient -->
+    <linearGradient id="coldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f2fe" />
+      <stop offset="50%" stop-color="#4facfe" />
+      <stop offset="100%" stop-color="#0066ff" />
+    </linearGradient>
+
+    <!-- Central Shield Gradient -->
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="rgba(255, 255, 255, 0.12)" />
+      <stop offset="100%" stop-color="rgba(255, 255, 255, 0.02)" />
+    </linearGradient>
+
+    <!-- Glow Filters -->
+    <filter id="glowOrange" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="16" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+
+    <filter id="glowCyan" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="16" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="16" stdDeviation="24" flood-color="#000000" flood-opacity="0.6" />
+    </filter>
+  </defs>
+
+  <!-- Base Card Frame / App Icon Squircle -->
+  <rect x="16" y="16" width="480" height="480" rx="110" fill="url(#bgGrad)" stroke="rgba(255, 255, 255, 0.12)" stroke-width="3" filter="url(#softShadow)" />
+
+  <!-- Ambient Light Orbs -->
+  <circle cx="150" cy="180" r="110" fill="#00f2fe" opacity="0.15" filter="blur(40px)" />
+  <circle cx="360" cy="330" r="110" fill="#ff6b00" opacity="0.18" filter="blur(40px)" />
+
+  <!-- Internal Glass Ring -->
+  <circle cx="256" cy="256" r="170" fill="none" stroke="rgba(255, 255, 255, 0.06)" stroke-width="2" />
+  <circle cx="256" cy="256" r="140" fill="none" stroke="rgba(255, 255, 255, 0.04)" stroke-width="1.5" stroke-dasharray="8, 12" />
+
+  <!-- Dynamic Thermodynamic Flow Loop 1: Cold Energy Inflow (Left to Center) -->
+  <g filter="url(#glowCyan)">
+    <path d="M 160 350 C 100 270, 120 160, 220 140 C 270 130, 310 160, 310 210 C 310 270, 240 290, 200 260"
+          fill="none"
+          stroke="url(#coldGrad)"
+          stroke-width="20"
+          stroke-linecap="round" />
+    <circle cx="160" cy="350" r="10" fill="#00f2fe" />
+  </g>
+
+  <!-- Dynamic Thermodynamic Flow Loop 2: Warm Thermal Energy Outflow (Right to Center) -->
+  <g filter="url(#glowOrange)">
+    <path d="M 352 162 C 412 242, 392 352, 292 372 C 242 382, 202 352, 202 302 C 202 242, 272 222, 312 252"
+          fill="none"
+          stroke="url(#warmGrad)"
+          stroke-width="20"
+          stroke-linecap="round" />
+    <circle cx="352" cy="162" r="10" fill="#ffaa00" />
+  </g>
+
+  <!-- Center Compressor / Heat Core Icon -->
+  <g transform="translate(256, 256)" filter="url(#softShadow)">
+    <circle cx="0" cy="0" r="44" fill="url(#shieldGrad)" stroke="rgba(255, 255, 255, 0.25)" stroke-width="2.5" />
+    
+    <!-- Stylized Central Heat Pump Flame & Snowflake Fusion -->
+    <!-- Center Inverter Core -->
+    <circle cx="0" cy="0" r="28" fill="#0f172a" stroke="rgba(255, 255, 255, 0.15)" stroke-width="2" />
+    <circle cx="0" cy="0" r="12" fill="url(#warmGrad)" />
+    <circle cx="0" cy="0" r="5" fill="#ffffff" />
+  </g>
+
+  <!-- Subtle Typography / Badge -->
+  <g transform="translate(256, 436)">
+    <text x="0" y="0" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="28" font-weight="800" letter-spacing="4">
+      IDM
+    </text>
+    <text x="0" y="22" text-anchor="middle" fill="rgba(255, 255, 255, 0.6)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600" letter-spacing="2">
+      HEAT PUMP CARD
+    </text>
+  </g>
+</svg>

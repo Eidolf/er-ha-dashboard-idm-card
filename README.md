@@ -1,7 +1,14 @@
-# IDM Heat Pump Lovelace Card (`idm-heatpump-card`)
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Eidolf/er-ha-dashboard-idm-card/main/images/logo.png" alt="IDM Heat Pump Card Logo" width="180">
+</p>
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg?style=for-the-badge)](https://github.com/hacs/default)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
+<h1 align="center">IDM Heat Pump Lovelace Card</h1>
+<p align="center"><code>custom:idm-heatpump-card</code></p>
+
+<p align="center">
+  <a href="https://github.com/hacs/default"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5.svg?style=for-the-badge" alt="HACS"></a>
+  <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge" alt="License: MIT"></a>
+</p>
 
 A modern, SCADA-grade Home Assistant Lovelace custom card tailored specifically for **IDM Heat Pumps**. Visualizes thermodynamic cycles, hydraulic flow paths with dynamic temperature gradient animations, domestic hot water stratification, electrical & solar energy, and individual zone modules in real-time.
 
