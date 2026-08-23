@@ -1,0 +1,475 @@
+import { html, TemplateResult } from 'lit';
+import { DiscoveredSystemData, IdmCardConfig } from '../types';
+import { localize } from '../localize/localize';
+
+export function renderScadaHydraulics(
+  data: DiscoveredSystemData,
+  config: IdmCardConfig,
+  onEntityClick: (entityId?: string) => void
+): TemplateResult {
+  const animEnabled = config.show_animation !== false;
+  const flowClass = animEnabled ? 'flow-particles' : '';
+
+  const compressorActive = data.compressorActive;
+  const pumpSourceActive = data.pumpSourceM15.active;
+  const pumpChargeActive = data.pumpChargeM73.active;
+  const pumpCircActive = data.pumpCirculationM64.active;
+  const heaterActive = data.electricHeaterActive;
+
+  // Temperature strings
+  const outdoorStr = data.outdoorTemp !== undefined ? `${data.outdoorTemp.toFixed(1)}°C` : '--';
+  const flowStr = data.flowTemp !== undefined ? `${data.flowTemp.toFixed(1)}°C` : '--';
+  const returnStr = data.returnTemp !== undefined ? `${data.returnTemp.toFixed(1)}°C` : '--';
+  const dhwTopStr = data.dhwTempTop !== undefined ? `${data.dhwTempTop.toFixed(1)}°C` : '--';
+  const dhwBottomStr = data.dhwTempBottom !== undefined ? `${data.dhwTempBottom.toFixed(1)}°C` : '--';
+  const hkAFlowStr = data.hkA.flowTemp !== undefined ? `${data.hkA.flowTemp.toFixed(1)}°C` : '--';
+  const hkATargetStr = data.hkA.targetFlow !== undefined ? `${data.hkA.targetFlow.toFixed(1)}°C` : '--';
+  const powerStr = data.thermalPower !== undefined ? `${data.thermalPower.toFixed(1)} kW` : '--';
+  const copStr = data.copCurrent !== undefined ? data.copCurrent.toFixed(2) : '--';
+  const heaterPowerStr = data.electricHeaterPower !== undefined ? `${data.electricHeaterPower} W` : '0 W';
+
+  return html`
+    <div class="scada-container">
+      <svg class="scada-svg" viewBox="0 0 920 480" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Gradients -->
+          <linearGradient id="dhwTankGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="${data.dhwColorTop}" stop-opacity="0.85" />
+            <stop offset="60%" stop-color="${data.dhwColorBottom}" stop-opacity="0.7" />
+            <stop offset="100%" stop-color="#1e293b" stop-opacity="0.9" />
+          </linearGradient>
+
+          <linearGradient id="hpGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="rgba(30, 41, 59, 0.85)" />
+            <stop offset="100%" stop-color="rgba(15, 23, 42, 0.95)" />
+          </linearGradient>
+
+          <linearGradient id="sourceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="rgba(0, 200, 255, 0.15)" />
+            <stop offset="100%" stop-color="rgba(0, 132, 255, 0.05)" />
+          </linearGradient>
+
+          <!-- Glow Filters -->
+          <filter id="glow-cyan" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="4" result="blur" />
+            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+          </filter>
+
+          <filter id="glow-orange" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="4" result="blur" />
+            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+          </filter>
+
+          <filter id="glow-red" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="5" result="blur" />
+            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+          </filter>
+        </defs>
+
+        <!-- ========================================== -->
+        <!-- 1. LEFT: HEAT SOURCE (Outdoor / Brine)    -->
+        <!-- ========================================== -->
+        <g
+          id="heat-source"
+          class="svg-clickable"
+          transform="translate(30, 140)"
+          @click="${() => onEntityClick(data.entityIds.outdoorTemp)}"
+        >
+          <!-- Source Box -->
+          <rect x="0" y="0" width="130" height="180" rx="12" fill="url(#sourceGrad)" stroke="rgba(0, 200, 255, 0.3)" stroke-width="1.5" />
+          
+          <text x="65" y="24" text-anchor="middle" fill="#00c8ff" font-size="11" font-weight="700" letter-spacing="0.5">
+            ${localize('components.air_intake').toUpperCase()}
+          </text>
+          
+          <!-- Fan / Air Intake Visual -->
+          <circle cx="65" cy="75" r="32" fill="rgba(0, 200, 255, 0.05)" stroke="rgba(0, 200, 255, 0.4)" stroke-width="1.5" />
+          <g transform="translate(65, 75)">
+            <g class="${compressorActive && animEnabled ? 'rotating-pump' : ''}">
+              <path d="M-22,0 Q0,-12 22,0 Q0,12 -22,0 Z" fill="#00c8ff" opacity="0.6" />
+              <path d="M0,-22 Q-12,0 0,22 Q12,0 0,-22 Z" fill="#00c8ff" opacity="0.6" />
+              <circle cx="0" cy="0" r="5" fill="#ffffff" />
+            </g>
+          </g>
+
+          <!-- Outdoor Temp Badge -->
+          <rect x="15" y="125" width="100" height="40" rx="8" fill="rgba(0, 0, 0, 0.4)" stroke="rgba(255, 255, 255, 0.1)" />
+          <text x="65" y="140" text-anchor="middle" fill="rgba(255, 255, 255, 0.6)" font-size="9">${localize('common.outdoor')}</text>
+          <text x="65" y="157" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${outdoorStr}</text>
+        </g>
+
+        <!-- Source Pipes & Pump M15 -->
+        <!-- Source In Pipe (Left -> Right into HP) -->
+        <path d="M 160 190 L 260 190" class="flow-pipe-bg" />
+        <path d="M 160 190 L 260 190" class="flow-pipe" stroke="#00c8ff" />
+        <path d="M 160 190 L 260 190" class="${flowClass}" stroke="#ffffff" />
+        <!-- Direction Arrow Left -> Right -->
+        <polygon points="216,186 226,190 216,194" fill="#00c8ff" opacity="0.9" />
+
+        <!-- Source Out Pipe (Right -> Left out of HP) -->
+        <path d="M 260 270 L 160 270" class="flow-pipe-bg" />
+        <path d="M 260 270 L 160 270" class="flow-pipe" stroke="#4da8ff" />
+        <path d="M 260 270 L 160 270" class="${flowClass}" stroke="#ffffff" />
+        <!-- Direction Arrow Right -> Left -->
+        <polygon points="204,266 194,270 204,274" fill="#4da8ff" opacity="0.9" />
+
+        <!-- Pump M15 (Source Pump) -->
+        <g
+          id="pump-m15"
+          class="svg-clickable"
+          transform="translate(200, 190)"
+          @click="${() => onEntityClick(data.entityIds.pumpSourceM15)}"
+        >
+          <circle cx="0" cy="0" r="16" fill="#1e293b" stroke="${pumpSourceActive ? '#00c8ff' : 'rgba(255, 255, 255, 0.2)'}" stroke-width="2" class="${pumpSourceActive ? 'pump-glow' : ''}" />
+          <g class="${pumpSourceActive && animEnabled ? 'rotating-pump' : ''}">
+            <path d="M-8,0 L8,0 M0,-8 L0,8" stroke="${pumpSourceActive ? '#00c8ff' : '#94a3b8'}" stroke-width="2.5" stroke-linecap="round" />
+            <circle cx="0" cy="0" r="3" fill="#ffffff" />
+          </g>
+          <text x="0" y="-22" text-anchor="middle" fill="${pumpSourceActive ? '#00c8ff' : 'rgba(255, 255, 255, 0.6)'}" font-size="9" font-weight="600">M15</text>
+        </g>
+
+
+        <!-- ========================================== -->
+        <!-- 2. CENTER: HEAT PUMP HOUSING              -->
+        <!-- ========================================== -->
+        <g id="heat-pump-unit" transform="translate(260, 110)">
+          <!-- Main Chassis -->
+          <rect
+            x="0"
+            y="0"
+            width="260"
+            height="240"
+            rx="16"
+            fill="url(#hpGrad)"
+            stroke="rgba(0, 132, 255, 0.3)"
+            stroke-width="2"
+            class="svg-clickable"
+            @click="${() => onEntityClick(data.entityIds.operatingMode)}"
+          />
+
+          <!-- Title Bar -->
+          <rect
+            x="0"
+            y="0"
+            width="260"
+            height="34"
+            rx="16"
+            fill="rgba(0, 132, 255, 0.12)"
+            class="svg-clickable"
+            @click="${() => onEntityClick(data.entityIds.operatingMode)}"
+          />
+          <text x="130" y="22" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700" letter-spacing="0.6">
+            IDM WÄRMEPUMPE
+          </text>
+
+          <!-- Refrigerant Circuit Graphic (Thermodynamic Cycle) -->
+          <!-- Evaporator Coil Left -->
+          <path d="M 25 70 L 25 170" stroke="#00c8ff" stroke-width="6" stroke-dasharray="6,4" stroke-linecap="round" />
+          <text x="25" y="190" text-anchor="middle" fill="rgba(255, 255, 255, 0.5)" font-size="8">Verdampfer</text>
+
+          <!-- Condenser Coil Right -->
+          <path d="M 235 70 L 235 170" stroke="${data.flowTempColor}" stroke-width="6" stroke-dasharray="6,4" stroke-linecap="round" />
+          <text x="235" y="190" text-anchor="middle" fill="rgba(255, 255, 255, 0.5)" font-size="8">Kondensator</text>
+
+          <!-- Internal Circuit Lines -->
+          <path d="M 25 70 Q 130 50 130 80" fill="none" stroke="#00c8ff" stroke-width="2.5" />
+          <path d="M 130 115 Q 130 50 235 70" fill="none" stroke="${data.flowTempColor}" stroke-width="2.5" />
+          <path d="M 235 170 Q 130 200 130 180" fill="none" stroke="${data.returnTempColor}" stroke-width="2.5" />
+          <path d="M 130 180 Q 130 200 25 170" fill="none" stroke="#00c8ff" stroke-width="2.5" />
+
+          <!-- COMPRESSOR (Verdichter 1) Center Element -->
+          <g
+            id="compressor-symbol"
+            class="svg-clickable"
+            transform="translate(130, 95)"
+            @click="${() => onEntityClick(data.entityIds.compressor)}"
+          >
+            <circle cx="0" cy="0" r="24" fill="#0f172a" stroke="${compressorActive ? '#00d2ff' : 'rgba(255, 255, 255, 0.2)'}" stroke-width="2" class="${compressorActive ? 'pump-glow' : ''}" />
+            <g class="${compressorActive && animEnabled ? 'rotating-compressor' : ''}">
+              <path d="M0,0 Q-10,-12 -18,0 Q-10,12 0,0" fill="${compressorActive ? '#00d2ff' : '#64748b'}" opacity="0.8" />
+              <path d="M0,0 Q10,-12 18,0 Q10,12 0,0" fill="${compressorActive ? '#00d2ff' : '#64748b'}" opacity="0.8" />
+              <circle cx="0" cy="0" r="4" fill="#ffffff" />
+            </g>
+            <text x="0" y="36" text-anchor="middle" fill="${compressorActive ? '#00d2ff' : 'rgba(255, 255, 255, 0.6)'}" font-size="9" font-weight="700">
+              VERDICHTER ${compressorActive ? 'AN' : 'AUS'}
+            </text>
+          </g>
+
+          <!-- Expansion Valve -->
+          <polygon points="122,175 138,175 130,185" fill="#94a3b8" />
+          <polygon points="122,185 138,185 130,175" fill="#94a3b8" />
+
+          <!-- Internal HP Stats Overlay (COP & Thermal Power) -->
+          <g
+            class="svg-clickable"
+            transform="translate(50, 198)"
+            @click="${() => onEntityClick(data.entityIds.copCurrent)}"
+          >
+            <rect x="0" y="0" width="75" height="32" rx="6" fill="rgba(0, 0, 0, 0.4)" stroke="rgba(255, 255, 255, 0.08)" />
+            <text x="37" y="12" text-anchor="middle" fill="rgba(255, 255, 255, 0.6)" font-size="8">COP</text>
+            <text x="37" y="26" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700">${copStr}</text>
+          </g>
+
+          <g
+            class="svg-clickable"
+            transform="translate(135, 198)"
+            @click="${() => onEntityClick(data.entityIds.thermalPower)}"
+          >
+            <rect x="0" y="0" width="75" height="32" rx="6" fill="rgba(0, 0, 0, 0.4)" stroke="rgba(255, 255, 255, 0.08)" />
+            <text x="37" y="12" text-anchor="middle" fill="rgba(255, 255, 255, 0.6)" font-size="8">LEISTUNG</text>
+            <text x="37" y="26" text-anchor="middle" fill="#ffa500" font-size="11" font-weight="700">${powerStr}</text>
+          </g>
+        </g>
+
+
+        <!-- ========================================== -->
+        <!-- 3. TOP: DOMESTIC HOT WATER (DHW) TANK      -->
+        <!-- ========================================== -->
+        <g id="dhw-tank" transform="translate(320, 15)">
+          <!-- Cylinder Body -->
+          <rect
+            x="0"
+            y="0"
+            width="140"
+            height="75"
+            rx="14"
+            fill="url(#dhwTankGrad)"
+            stroke="rgba(255, 255, 255, 0.2)"
+            stroke-width="1.5"
+            class="svg-clickable"
+            @click="${() => onEntityClick(data.entityIds.dhwRequest || data.entityIds.dhwMode)}"
+          />
+
+          <!-- DHW Title & Status -->
+          <text x="70" y="16" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700" letter-spacing="0.5">
+            WARMWASSER
+          </text>
+
+          <!-- Top Temperature Gauge -->
+          <g
+            class="svg-clickable"
+            @click="${() => onEntityClick(data.entityIds.dhwTempTop)}"
+          >
+            <circle cx="24" cy="40" r="4" fill="${data.dhwColorTop}" />
+            <text x="32" y="44" fill="#ffffff" font-size="11" font-weight="700">${dhwTopStr}</text>
+            <text x="32" y="32" fill="rgba(255, 255, 255, 0.5)" font-size="7">OBEN</text>
+          </g>
+
+          <!-- Bottom Temperature Gauge -->
+          <g
+            class="svg-clickable"
+            @click="${() => onEntityClick(data.entityIds.dhwTempBottom)}"
+          >
+            <circle cx="85" cy="40" r="4" fill="${data.dhwColorBottom}" />
+            <text x="93" y="44" fill="#ffffff" font-size="11" font-weight="700">${dhwBottomStr}</text>
+            <text x="93" y="32" fill="rgba(255, 255, 255, 0.5)" font-size="7">UNTEN</text>
+          </g>
+
+          <!-- Request indicator / charging wave -->
+          ${data.dhwRequest
+            ? html`
+                <path d="M 10 62 Q 35 56 70 62 T 130 62" fill="none" stroke="#ff4d4d" stroke-width="2" class="tank-wave" />
+                <text x="70" y="70" text-anchor="middle" fill="#ff4d4d" font-size="8" font-weight="700">LÄDT</text>
+              `
+            : html`<text x="70" y="70" text-anchor="middle" fill="rgba(255, 255, 255, 0.4)" font-size="7">BEREIT</text>`}
+        </g>
+
+        <!-- DHW Connecting Pipes & Pump M73 -->
+        <!-- DHW Feed Pipe (HP -> DHW, upwards from y=110 to y=90) -->
+        <path d="M 390 110 L 390 90" class="flow-pipe-bg" />
+        <path d="M 390 110 L 390 90" class="flow-pipe" stroke="${data.dhwColorTop}" />
+        <path d="M 390 110 L 390 90" class="${data.dhwRequest && animEnabled ? 'flow-particles' : ''}" stroke="#ffffff" />
+        ${data.dhwRequest
+          ? html`<polygon points="386,100 390,92 394,100" fill="${data.dhwColorTop}" />`
+          : ''}
+
+        <!-- Pump M73 (Charge Pump) -->
+        <g
+          id="pump-m73"
+          class="svg-clickable"
+          transform="translate(480, 52)"
+          @click="${() => onEntityClick(data.entityIds.pumpChargeM73)}"
+        >
+          <circle cx="0" cy="0" r="13" fill="#1e293b" stroke="${pumpChargeActive ? '#ffa500' : 'rgba(255, 255, 255, 0.2)'}" stroke-width="1.5" class="${pumpChargeActive ? 'pump-glow' : ''}" />
+          <g class="${pumpChargeActive && animEnabled ? 'rotating-pump' : ''}">
+            <path d="M-6,0 L6,0 M0,-6 L0,6" stroke="${pumpChargeActive ? '#ffa500' : '#94a3b8'}" stroke-width="2" stroke-linecap="round" />
+            <circle cx="0" cy="0" r="2" fill="#ffffff" />
+          </g>
+          <text x="0" y="-18" text-anchor="middle" fill="${pumpChargeActive ? '#ffa500' : 'rgba(255, 255, 255, 0.6)'}" font-size="8" font-weight="600">M73</text>
+        </g>
+
+
+        <!-- ========================================== -->
+        <!-- 4. BOTTOM: ELECTRICAL & SOLAR / HEATING ROD-->
+        <!-- ========================================== -->
+        <!-- Electric Immersion Heater (E-Heizstab) -->
+        <g
+          id="heating-rod"
+          class="svg-clickable"
+          transform="translate(320, 365)"
+          @click="${() => onEntityClick(data.entityIds.electricHeater)}"
+        >
+          <rect x="0" y="0" width="140" height="50" rx="8" fill="rgba(0, 0, 0, 0.35)" stroke="${heaterActive ? '#ff4d4d' : 'rgba(255, 255, 255, 0.1)'}" stroke-width="1.5" class="${heaterActive ? 'heater-glow' : ''}" />
+          <text x="70" y="16" text-anchor="middle" fill="${heaterActive ? '#ff4d4d' : 'rgba(255, 255, 255, 0.7)'}" font-size="9" font-weight="700">
+            E-HEIZSTAB ${heaterActive ? 'AKTIV' : ''}
+          </text>
+          <!-- Heating element zigzag -->
+          <path d="M 20 32 L 35 25 L 50 35 L 65 25 L 80 35 L 95 25 L 110 32" fill="none" stroke="${heaterActive ? '#ff4d4d' : '#64748b'}" stroke-width="2.5" stroke-linecap="round" />
+          <text x="70" y="44" text-anchor="middle" fill="${heaterActive ? '#ffa500' : 'rgba(255, 255, 255, 0.5)'}" font-size="8" font-weight="600">${heaterPowerStr}</text>
+        </g>
+
+        <!-- PV & Battery Badges -->
+        ${config.show_pv !== false && data.pvSurplus !== undefined
+          ? html`
+              <g
+                id="pv-indicator"
+                class="svg-clickable"
+                transform="translate(160, 365)"
+                @click="${() => onEntityClick(data.entityIds.pvSurplus)}"
+              >
+                <rect x="0" y="0" width="140" height="50" rx="8" fill="rgba(0, 0, 0, 0.35)" stroke="rgba(245, 158, 11, 0.3)" stroke-width="1.5" />
+                <text x="70" y="16" text-anchor="middle" fill="#f59e0b" font-size="9" font-weight="700">PV-ÜBERSCHUSS</text>
+                <text x="70" y="38" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${data.pvSurplus.toFixed(1)} kW</text>
+              </g>
+            `
+          : ''}
+
+        ${config.show_battery !== false && data.batterySoc !== undefined
+          ? html`
+              <g
+                id="battery-indicator"
+                class="svg-clickable"
+                transform="translate(480, 365)"
+                @click="${() => onEntityClick(data.entityIds.batterySoc)}"
+              >
+                <rect x="0" y="0" width="120" height="50" rx="8" fill="rgba(0, 0, 0, 0.35)" stroke="rgba(16, 185, 129, 0.3)" stroke-width="1.5" />
+                <text x="60" y="16" text-anchor="middle" fill="#10b981" font-size="9" font-weight="700">BATTERIE</text>
+                <text x="60" y="38" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${data.batterySoc.toFixed(0)} %</text>
+              </g>
+            `
+          : ''}
+
+
+        <!-- ========================================== -->
+        <!-- 5. RIGHT: HEATING CIRCUITS (HK A, HK B)   -->
+        <!-- ========================================== -->
+        <!-- Supply (Vorlauf) Main Pipe: Left -> Right into HK Station (x=520 -> x=680) -->
+        <path d="M 520 160 L 680 160" class="flow-pipe-bg" />
+        <path d="M 520 160 L 680 160" class="flow-pipe" stroke="${data.flowTempColor}" />
+        <path d="M 520 160 L 680 160" class="${flowClass}" stroke="#ffffff" />
+        <!-- Direction Arrow Left -> Right -->
+        <polygon points="620,156 630,160 620,164" fill="${data.flowTempColor}" opacity="0.9" />
+
+        <!-- Return (Rücklauf) Main Pipe: Right -> Left into HP (x=680 -> x=520) -->
+        <path d="M 680 250 L 520 250" class="flow-pipe-bg" />
+        <path d="M 680 250 L 520 250" class="flow-pipe" stroke="${data.returnTempColor}" />
+        <path d="M 680 250 L 520 250" class="${flowClass}" stroke="#ffffff" />
+        <!-- Direction Arrow Right -> Left -->
+        <polygon points="580,246 570,250 580,254" fill="${data.returnTempColor}" opacity="0.9" />
+
+        <!-- Vorlauf & Rücklauf Badges over pipes -->
+        <g
+          class="svg-clickable"
+          transform="translate(555, 126)"
+          @click="${() => onEntityClick(data.entityIds.flowTemp || data.entityIds.hkAFlow)}"
+        >
+          <rect x="0" y="0" width="86" height="24" rx="6" fill="rgba(0, 0, 0, 0.6)" stroke="${data.flowTempColor}" stroke-width="1" />
+          <text x="43" y="16" text-anchor="middle" fill="${data.flowTempColor}" font-size="11" font-weight="700">VL ${flowStr}</text>
+        </g>
+
+        <g
+          class="svg-clickable"
+          transform="translate(555, 258)"
+          @click="${() => onEntityClick(data.entityIds.returnTemp)}"
+        >
+          <rect x="0" y="0" width="86" height="24" rx="6" fill="rgba(0, 0, 0, 0.6)" stroke="${data.returnTempColor}" stroke-width="1" />
+          <text x="43" y="16" text-anchor="middle" fill="${data.returnTempColor}" font-size="11" font-weight="700">RL ${returnStr}</text>
+        </g>
+
+        <!-- Heating Circuit HK A Station -->
+        <g id="heating-circuit-a" transform="translate(680, 120)">
+          <rect
+            x="0"
+            y="0"
+            width="200"
+            height="170"
+            rx="14"
+            fill="rgba(30, 41, 59, 0.7)"
+            stroke="rgba(255, 255, 255, 0.15)"
+            stroke-width="1.5"
+            class="svg-clickable"
+            @click="${() => onEntityClick(data.entityIds.hkAMode || data.entityIds.hkAFlow)}"
+          />
+          
+          <rect
+            x="0"
+            y="0"
+            width="200"
+            height="30"
+            rx="14"
+            fill="rgba(255, 255, 255, 0.06)"
+            class="svg-clickable"
+            @click="${() => onEntityClick(data.entityIds.hkAMode)}"
+          />
+          <text x="100" y="20" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700" letter-spacing="0.5">
+            HEIZKREIS A (FUSSBODEN)
+          </text>
+
+          <!-- HK A Radiator / Floor Loop Icon -->
+          <path d="M 30 55 L 70 55 L 70 85 L 30 85 L 30 115 L 70 115" fill="none" stroke="${data.hkA.flowColor}" stroke-width="3" stroke-linecap="round" />
+
+          <!-- HK A Telemetry Data -->
+          <g transform="translate(85, 45)">
+            <g
+              class="svg-clickable"
+              @click="${() => onEntityClick(data.entityIds.hkAFlow)}"
+            >
+              <text x="0" y="14" fill="rgba(255, 255, 255, 0.6)" font-size="9">Vorlauf Ist:</text>
+              <text x="105" y="14" text-anchor="end" fill="${data.hkA.flowColor}" font-size="11" font-weight="700">${hkAFlowStr}</text>
+            </g>
+
+            <g
+              class="svg-clickable"
+              @click="${() => onEntityClick(data.entityIds.hkATargetFlow)}"
+            >
+              <text x="0" y="36" fill="rgba(255, 255, 255, 0.6)" font-size="9">Vorlauf Soll:</text>
+              <text x="105" y="36" text-anchor="end" fill="#ffffff" font-size="11" font-weight="700">${hkATargetStr}</text>
+            </g>
+
+            <g
+              class="svg-clickable"
+              @click="${() => onEntityClick(data.entityIds.hkARoomTemp)}"
+            >
+              <text x="0" y="58" fill="rgba(255, 255, 255, 0.6)" font-size="9">Raum Temp:</text>
+              <text x="105" y="58" text-anchor="end" fill="#ffffff" font-size="11" font-weight="700">
+                ${data.hkA.roomTemp !== undefined ? `${data.hkA.roomTemp.toFixed(1)}°C` : '--'}
+              </text>
+            </g>
+
+            <g
+              class="svg-clickable"
+              @click="${() => onEntityClick(data.entityIds.hkAMode)}"
+            >
+              <text x="0" y="80" fill="rgba(255, 255, 255, 0.6)" font-size="9">Modus:</text>
+              <text x="105" y="80" text-anchor="end" fill="#10b981" font-size="10" font-weight="700">${data.hkA.mode.toUpperCase()}</text>
+            </g>
+          </g>
+
+          <!-- Circulation Pump M64 -->
+          <g
+            id="pump-m64"
+            class="svg-clickable"
+            transform="translate(50, 140)"
+            @click="${() => onEntityClick(data.entityIds.pumpCirculationM64)}"
+          >
+            <circle cx="0" cy="0" r="12" fill="#1e293b" stroke="${pumpCircActive ? '#00c8ff' : 'rgba(255, 255, 255, 0.2)'}" stroke-width="1.5" class="${pumpCircActive ? 'pump-glow' : ''}" />
+            <g class="${pumpCircActive && animEnabled ? 'rotating-pump' : ''}">
+              <path d="M-5,0 L5,0 M0,-5 L0,5" stroke="${pumpCircActive ? '#00c8ff' : '#94a3b8'}" stroke-width="1.8" stroke-linecap="round" />
+            </g>
+            <text x="20" y="4" fill="rgba(255, 255, 255, 0.7)" font-size="8" font-weight="600">Zirkulation M64</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+  `;
+}

@@ -1,0 +1,76 @@
+{
+  "common": {
+    "title": "IDM Wärmepumpe",
+    "status": "Status",
+    "heating": "Heizen",
+    "cooling": "Kühlen",
+    "dhw": "Warmwasser",
+    "idle": "Bereit",
+    "off": "Aus",
+    "defrost": "Abtauen",
+    "auto": "Automatik",
+    "manual": "Manuell",
+    "eco": "Eco",
+    "standby": "Standby",
+    "active": "Aktiv",
+    "inactive": "Inaktiv",
+    "not_available": "N/V",
+    "cop": "COP",
+    "power": "Leistung",
+    "thermal": "Thermisch",
+    "electrical": "Elektrisch",
+    "outdoor": "Außen",
+    "flow": "Vorlauf",
+    "return": "Rücklauf",
+    "target": "Soll",
+    "room": "Raum"
+  },
+  "views": {
+    "system": "Hydraulik",
+    "compact": "Kompakt",
+    "expert": "Diagnose"
+  },
+  "sections": {
+    "heat_pump": "Wärmepumpe",
+    "heat_source": "Wärmequelle",
+    "dhw_tank": "Warmwasserspeicher",
+    "heating_circuits": "Heizkreise",
+    "zones": "Einzelraumregelung",
+    "energy": "Energie & PV",
+    "diagnostics": "Experten-Telemetrie"
+  },
+  "components": {
+    "compressor": "Verdichter",
+    "source_pump": "Quellenpumpe M15",
+    "charge_pump": "Ladepumpe M73",
+    "circulation_pump": "Zirkulation M64",
+    "heating_rod": "E-Heizstab",
+    "pv_surplus": "PV-Überschuss",
+    "battery": "Batterie",
+    "tank_top": "Speicher Oben",
+    "tank_bottom": "Speicher Unten",
+    "air_intake": "Zuluft / Quelle"
+  },
+  "metrics": {
+    "today_heat": "Wärme Heute",
+    "heating_hours": "Heizanteil",
+    "cooling_hours": "Kühlanteil",
+    "dhw_hours": "WW-Anteil",
+    "defrost_hours": "Abtauanteil",
+    "frequency": "Frequenz",
+    "high_pressure": "Hochdruck",
+    "low_pressure": "Niederdruck"
+  },
+  "editor": {
+    "general": "Allgemein",
+    "entities": "Manuelle Entitäten",
+    "view_mode": "Standard-Ansicht",
+    "theme_mode": "Theme",
+    "show_rooms": "Räume anzeigen",
+    "show_pv": "PV / Solar anzeigen",
+    "show_battery": "Batterie anzeigen",
+    "show_animation": "Partikel-Animationen aktivieren",
+    "show_energy_bar": "Energie-Leiste anzeigen",
+    "flow_speed": "Animationsgeschwindigkeit"
+  }
+}

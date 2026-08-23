@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IDM Heat Pump Lovelace Card - Live Preview</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --primary-text-color: #f1f5f9;
+        --secondary-text-color: #94a3b8;
+        --card-background-color: rgba(18, 26, 38, 0.85);
+        --ha-card-border-color: rgba(255, 255, 255, 0.12);
+        --ha-card-border-radius: 16px;
+        --ha-card-font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+        --primary-color: #0084ff;
+        --divider-color: rgba(255, 255, 255, 0.15);
+      }
+
+      body {
+        margin: 0;
+        padding: 24px;
+        background: radial-gradient(circle at 50% 10%, #1e293b 0%, #0f172a 100%);
+        min-height: 100vh;
+        font-family: var(--ha-card-font-family);
+        color: var(--primary-text-color);
+        box-sizing: border-box;
+      }
+
+      .preview-container {
+        max-width: 960px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .preview-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        padding-bottom: 16px;
+      }
+
+      .preview-header h1 {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #00c8ff, #0084ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .controls-bar {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        background: rgba(255, 255, 255, 0.05);
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      button.ctrl-btn {
+        background: rgba(0, 132, 255, 0.2);
+        border: 1px solid rgba(0, 132, 255, 0.5);
+        color: #fff;
+        padding: 6px 14px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-family: inherit;
+        font-size: 0.85rem;
+        font-weight: 600;
+        transition: all 0.2s ease;
+      }
+
+      button.ctrl-btn:hover {
+        background: rgba(0, 132, 255, 0.4);
+      }
+
+      .card-wrapper {
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        border-radius: 16px;
+      }
+    </style>
+    <script type="module" src="/dist/idm-heatpump-card.js"></script>
+  </head>
+  <body>
+    <div class="preview-container">
+      <div class="preview-header">
+        <div>
+          <h1>IDM Heat Pump Card - Interactive Preview</h1>
+          <div style="font-size: 0.85rem; color: #94a3b8; margin-top: 4px;">
+            Simulating Home Assistant Environment & IDM Xerolux Telemetry
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <button class="ctrl-btn" id="btn-toggle-heating">Toggle Heizen (42°C)</button>
+        <button class="ctrl-btn" id="btn-toggle-cooling">Toggle Kühlen (18°C)</button>
+        <button class="ctrl-btn" id="btn-toggle-dhw">Toggle WW-Ladung (54°C)</button>
+        <button class="ctrl-btn" id="btn-toggle-pv">Toggle PV-Überschuss</button>
+        <button class="ctrl-btn" id="btn-toggle-heater">Toggle E-Heizstab (2.5kW)</button>
+      </div>
+
+      <div class="card-wrapper">
+        <idm-heatpump-card id="idm-card"></idm-heatpump-card>
+      </div>
+    </div>
+
+    <script>
+      const mockHass = {
+        states: {
+          // Heatpump core
+          'sensor.idm_warmepumpe_xero_warmepumpe_vorlauf': { state: '38.5' },
+          'sensor.idm_warmepumpe_xero_warmepumpe_rucklauf': { state: '31.2' },
+          'sensor.idm_warmepumpe_xero_thermische_momentanleistung': { state: '7.8' },
+          'sensor.idm_warmepumpe_xero_jahresarbeitszahl_cop_momentan': { state: '4.82' },
+          'binary_sensor.idm_warmepumpe_xero_verdichter_1': { state: 'on' },
+          'sensor.idm_warmepumpe_xero_aussentemperatur': { state: '4.5' },
+          'sensor.idm_warmepumpe_xero_heizanforderung': { state: 'on' },
+          'sensor.idm_warmepumpe_xero_kuhlanforderung': { state: 'off' },
+          'sensor.idm_warmepumpe_xero_betriebsart_wp': { state: 'heizen' },
+
+          // Pumps
+          'sensor.idm_warmepumpe_xero_warmequellenpumpe_m15': { state: '100' },
+          'sensor.idm_warmepumpe_xero_ladepumpe_m73': { state: '0' },
+          'sensor.idm_warmepumpe_xero_zirkulationspumpe_m64': { state: '1' },
+
+          // Warmwasser (DHW)
+          'sensor.warmwasser_warmwasser_oben': { state: '52.4' },
+          'sensor.warmwasser_warmwasser_unten': { state: '44.8' },
+          'sensor.warmwasser_warmwasser_sollwert': { state: '53.0' },
+          'binary_sensor.warmwasser_warmwasseranforderung': { state: 'off' },
+
+          // Heating Circuit A
+          'sensor.heizkreis_a_vorlauftemperatur_hk_a': { state: '36.8' },
+          'sensor.heizkreis_a_sollvorlauftemperatur_hk_a': { state: '37.0' },
+          'sensor.heizkreis_a_raumtemperatur_hk_a': { state: '22.1' },
+          'sensor.heizkreis_a_betriebsart': { state: 'automatik' },
+
+          // Energy & Heaters
+          'sensor.zusatzwarmeerzeuger_e_heizstab_leistung': { state: '0' },
+          'sensor.idm_warmepumpe_xero_pv_uberschuss': { state: '4.2' },
+          'sensor.idm_warmepumpe_xero_batterie_soc': { state: '88' },
+          'sensor.idm_warmepumpe_xero_warmemenge_gesamt': { state: '34.6' },
+          'sensor.idm_warmepumpe_xero_heizen_prozent': { state: '68' },
+          'sensor.idm_warmepumpe_xero_kuhlen_prozent': { state: '4' },
+          'sensor.idm_warmepumpe_xero_warmwasser_prozent': { state: '26' },
+          'sensor.idm_warmepumpe_xero_abtauen_prozent': { state: '2' },
+
+          // Zone Modules / Rooms
+          'climate.zonenmodul_wohnzimmer': {
+            state: 'heat',
+            attributes: {
+              friendly_name: 'Zonenmodul Wohnzimmer',
+              current_temperature: 22.4,
+              temperature: 22.5,
+              current_humidity: 48,
+              hvac_action: 'heating',
+            },
+          },
+          'climate.zonenmodul_kueche': {
+            state: 'heat',
+            attributes: {
+              friendly_name: 'Zonenmodul Küche',
+              current_temperature: 21.8,
+              temperature: 22.0,
+              current_humidity: 50,
+              hvac_action: 'heating',
+            },
+          },
+          'climate.zonenmodul_schlafzimmer': {
+            state: 'idle',
+            attributes: {
+              friendly_name: 'Zonenmodul Schlafzimmer',
+              current_temperature: 19.5,
+              temperature: 19.5,
+              current_humidity: 45,
+              hvac_action: 'idle',
+            },
+          },
+          'climate.zonenmodul_bad': {
+            state: 'heat',
+            attributes: {
+              friendly_name: 'Zonenmodul Bad',
+              current_temperature: 23.8,
+              temperature: 24.0,
+              current_humidity: 55,
+              hvac_action: 'heating',
+            },
+          },
+          'climate.zonenmodul_buro': {
+            state: 'idle',
+            attributes: {
+              friendly_name: 'Zonenmodul Büro',
+              current_temperature: 21.5,
+              temperature: 21.5,
+              current_humidity: 46,
+              hvac_action: 'idle',
+            },
+          },
+          'climate.zonenmodul_kinderzimmer': {
+            state: 'heat',
+            attributes: {
+              friendly_name: 'Zonenmodul Kinderzimmer',
+              current_temperature: 21.0,
+              temperature: 21.5,
+              current_humidity: 49,
+              hvac_action: 'heating',
+            },
+          },
+        },
+      };
+
+      const card = document.getElementById('idm-card');
+      card.setConfig({
+        type: 'custom:idm-heatpump-card',
+        title: 'IDM Terra SW Complete',
+        view: 'system',
+        show_rooms: true,
+        show_pv: true,
+        show_battery: true,
+        show_animation: true,
+      });
+      card.hass = mockHass;
+
+      // Event listeners for test controls
+      let heating = true;
+      document.getElementById('btn-toggle-heating').addEventListener('click', () => {
+        heating = !heating;
+        mockHass.states['sensor.idm_warmepumpe_xero_warmepumpe_vorlauf'].state = heating ? '42.0' : '28.0';
+        mockHass.states['binary_sensor.idm_warmepumpe_xero_verdichter_1'].state = heating ? 'on' : 'off';
+        mockHass.states['sensor.idm_warmepumpe_xero_heizanforderung'].state = heating ? 'on' : 'off';
+        card.hass = { ...mockHass };
+      });
+
+      let cooling = false;
+      document.getElementById('btn-toggle-cooling').addEventListener('click', () => {
+        cooling = !cooling;
+        mockHass.states['sensor.idm_warmepumpe_xero_warmepumpe_vorlauf'].state = cooling ? '16.5' : '38.5';
+        mockHass.states['sensor.idm_warmepumpe_xero_kuhlanforderung'].state = cooling ? 'on' : 'off';
+        mockHass.states['sensor.idm_warmepumpe_xero_heizanforderung'].state = cooling ? 'off' : 'on';
+        card.hass = { ...mockHass };
+      });
+
+      let dhwCharging = false;
+      document.getElementById('btn-toggle-dhw').addEventListener('click', () => {
+        dhwCharging = !dhwCharging;
+        mockHass.states['binary_sensor.warmwasser_warmwasseranforderung'].state = dhwCharging ? 'on' : 'off';
+        mockHass.states['sensor.idm_warmepumpe_xero_ladepumpe_m73'].state = dhwCharging ? '100' : '0';
+        mockHass.states['sensor.warmwasser_warmwasser_oben'].state = dhwCharging ? '58.0' : '52.4';
+        card.hass = { ...mockHass };
+      });
+
+      let pvOn = true;
+      document.getElementById('btn-toggle-pv').addEventListener('click', () => {
+        pvOn = !pvOn;
+        mockHass.states['sensor.idm_warmepumpe_xero_pv_uberschuss'].state = pvOn ? '6.8' : '0.0';
+        card.hass = { ...mockHass };
+      });
+
+      let heaterOn = false;
+      document.getElementById('btn-toggle-heater').addEventListener('click', () => {
+        heaterOn = !heaterOn;
+        mockHass.states['sensor.zusatzwarmeerzeuger_e_heizstab_leistung'].state = heaterOn ? '2500' : '0';
+        card.hass = { ...mockHass };
+      });
+
+      // Toast notification for hass-more-info events
+      window.addEventListener('hass-more-info', (e) => {
+        console.log('[Home Assistant More-Info Triggered]:', e.detail);
+        const entityId = e.detail?.entityId || e.detail?.entity_id;
+        const toast = document.createElement('div');
+        toast.style.position = 'fixed';
+        toast.style.bottom = '24px';
+        toast.style.right = '24px';
+        toast.style.background = 'rgba(0, 132, 255, 0.95)';
+        toast.style.color = '#fff';
+        toast.style.padding = '12px 20px';
+        toast.style.borderRadius = '10px';
+        toast.style.boxShadow = '0 8px 24px rgba(0,0,0,0.4)';
+        toast.style.fontSize = '0.9rem';
+        toast.style.zIndex = '9999';
+        toast.style.border = '1px solid rgba(255,255,255,0.3)';
+        toast.innerText = `🔍 Home Assistant More-Info geöffnet für: ${entityId}`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2800);
+      });
+    </script>
+  </body>
+</html>

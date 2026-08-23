@@ -1,0 +1,76 @@
+{
+  "common": {
+    "title": "IDM Heat Pump",
+    "status": "Status",
+    "heating": "Heating",
+    "cooling": "Cooling",
+    "dhw": "Hot Water",
+    "idle": "Ready",
+    "off": "Off",
+    "defrost": "Defrost",
+    "auto": "Auto",
+    "manual": "Manual",
+    "eco": "Eco",
+    "standby": "Standby",
+    "active": "Active",
+    "inactive": "Inactive",
+    "not_available": "N/A",
+    "cop": "COP",
+    "power": "Power",
+    "thermal": "Thermal",
+    "electrical": "Electrical",
+    "outdoor": "Outdoor",
+    "flow": "Supply",
+    "return": "Return",
+    "target": "Target",
+    "room": "Room"
+  },
+  "views": {
+    "system": "Hydraulics",
+    "compact": "Compact",
+    "expert": "Diagnostics"
+  },
+  "sections": {
+    "heat_pump": "Heat Pump",
+    "heat_source": "Heat Source",
+    "dhw_tank": "Hot Water Tank",
+    "heating_circuits": "Heating Circuits",
+    "zones": "Zone Modules & Rooms",
+    "energy": "Energy & Solar",
+    "diagnostics": "Expert Diagnostics"
+  },
+  "components": {
+    "compressor": "Compressor",
+    "source_pump": "Source Pump M15",
+    "charge_pump": "Charge Pump M73",
+    "circulation_pump": "Circulation M64",
+    "heating_rod": "Immersion Heater",
+    "pv_surplus": "PV Surplus",
+    "battery": "Battery",
+    "tank_top": "Tank Top",
+    "tank_bottom": "Tank Bottom",
+    "air_intake": "Air Intake / Source"
+  },
+  "metrics": {
+    "today_heat": "Heat Today",
+    "heating_hours": "Heating Ratio",
+    "cooling_hours": "Cooling Ratio",
+    "dhw_hours": "DHW Ratio",
+    "defrost_hours": "Defrost Ratio",
+    "frequency": "Frequency",
+    "high_pressure": "High Pressure",
+    "low_pressure": "Low Pressure"
+  },
+  "editor": {
+    "general": "General",
+    "entities": "Manual Entities",
+    "view_mode": "Default View",
+    "theme_mode": "Theme",
+    "show_rooms": "Show Rooms",
+    "show_pv": "Show PV / Solar",
+    "show_battery": "Show Battery",
+    "show_animation": "Enable Flow Animations",
+    "show_energy_bar": "Show Energy Bar",
+    "flow_speed": "Animation Speed"
+  }
+}
