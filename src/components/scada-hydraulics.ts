@@ -147,20 +147,32 @@ export function renderScadaHydraulics(
             @click="${() => onEntityClick(data.entityIds.operatingMode)}"
           />
 
-          <!-- Title Bar -->
-          <rect
-            x="0"
-            y="0"
-            width="260"
-            height="32"
-            rx="16"
-            fill="rgba(0, 132, 255, 0.12)"
+          <!-- Title Bar with Interactive Operating Mode Selector -->
+          <g
             class="svg-clickable"
             @click="${() => onEntityClick(data.entityIds.operatingMode)}"
-          />
-          <text x="130" y="21" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700" letter-spacing="0.6">
-            IDM WÄRMEPUMPE
-          </text>
+            title="Systembetriebsart ändern"
+          >
+            <rect
+              x="0"
+              y="0"
+              width="260"
+              height="32"
+              rx="16"
+              fill="rgba(0, 132, 255, 0.15)"
+            />
+            <text x="14" y="21" fill="#ffffff" font-size="11" font-weight="700" letter-spacing="0.5">
+              IDM WÄRMEPUMPE
+            </text>
+
+            <!-- Mode Selector Pill -->
+            <g transform="translate(142, 6)">
+              <rect x="0" y="0" width="108" height="20" rx="10" fill="rgba(16, 185, 129, 0.18)" stroke="rgba(16, 185, 129, 0.6)" stroke-width="1" />
+              <text x="54" y="14" text-anchor="middle" fill="#10b981" font-size="9" font-weight="700" letter-spacing="0.2">
+                ${(data.operatingMode || 'AUTO').toUpperCase().slice(0, 12)} ▾
+              </text>
+            </g>
+          </g>
 
           <!-- ========================================== -->
           <!-- TOP ROW: Thermodynamic KPIs (Above Cycle) -->

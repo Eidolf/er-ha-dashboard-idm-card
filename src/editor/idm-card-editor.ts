@@ -173,6 +173,90 @@ export class IdmHeatpumpCardEditor extends LitElement implements LovelaceCardEdi
             placeholder="sensor.warmwasser_warmwasser_unten"
           />
         </div>
+
+        <div class="editor-row">
+          <label class="editor-label">Systembetriebsart (Modus)</label>
+          <input
+            type="text"
+            class="editor-input"
+            .value="${entities.operating_mode || ''}"
+            .entityKey="${'operating_mode'}"
+            @input="${this._entityChanged}"
+            placeholder="select.idm_warmepumpe_xero_systembetriebsart"
+          />
+        </div>
+
+        <div class="editor-row">
+          <label class="editor-label">PV Gesamtproduktion</label>
+          <input
+            type="text"
+            class="editor-input"
+            .value="${entities.pv_production || ''}"
+            .entityKey="${'pv_production'}"
+            @input="${this._entityChanged}"
+            placeholder="sensor.idm_warmepumpe_xero_pv_produktion"
+          />
+        </div>
+
+        <div class="editor-row">
+          <label class="editor-label">PV Überschuss</label>
+          <input
+            type="text"
+            class="editor-input"
+            .value="${entities.pv_surplus || ''}"
+            .entityKey="${'pv_surplus'}"
+            @input="${this._entityChanged}"
+            placeholder="sensor.idm_warmepumpe_xero_pv_uberschuss"
+          />
+        </div>
+
+        <div class="editor-row">
+          <label class="editor-label">Elektrische Leistungsaufnahme</label>
+          <input
+            type="text"
+            class="editor-input"
+            .value="${entities.electrical_power || ''}"
+            .entityKey="${'electrical_power'}"
+            @input="${this._entityChanged}"
+            placeholder="sensor.idm_warmepumpe_xero_elektrische_leistungsaufnahme_warmepumpe"
+          />
+        </div>
+
+        <div class="editor-row">
+          <label class="editor-label">Aktueller COP</label>
+          <input
+            type="text"
+            class="editor-input"
+            .value="${entities.cop_current || ''}"
+            .entityKey="${'cop_current'}"
+            @input="${this._entityChanged}"
+            placeholder="sensor.idm_warmepumpe_xero_jahresarbeitszahl_cop_momentan"
+          />
+        </div>
+
+        <div class="editor-row">
+          <label class="editor-label">Thermische Leistung</label>
+          <input
+            type="text"
+            class="editor-input"
+            .value="${entities.thermal_power || ''}"
+            .entityKey="${'thermal_power'}"
+            @input="${this._entityChanged}"
+            placeholder="sensor.idm_warmepumpe_xero_thermische_momentanleistung"
+          />
+        </div>
+
+        <div class="editor-row">
+          <label class="editor-label">Batterie Ladezustand (SoC)</label>
+          <input
+            type="text"
+            class="editor-input"
+            .value="${entities.battery_soc || ''}"
+            .entityKey="${'battery_soc'}"
+            @input="${this._entityChanged}"
+            placeholder="sensor.idm_warmepumpe_xero_batterie_soc"
+          />
+        </div>
       </div>
     `;
   }

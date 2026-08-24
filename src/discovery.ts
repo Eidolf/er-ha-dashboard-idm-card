@@ -146,8 +146,11 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
   ]);
 
   const operatingModeId = findEntity(hass, manual.operating_mode, [
-    /sensor\.(idm_)?.*betriebsart(_wp)?/i,
+    'select.idm_warmepumpe_xero_systembetriebsart',
+    /select\.(idm_)?.*(system)?betriebsart/i,
     /select\.(idm_)?.*betriebsart/i,
+    /sensor\.(idm_)?.*(system)?betriebsart(_wp)?/i,
+    /sensor\.(idm_)?.*betriebsart(_wp)?/i,
     'sensor.idm_warmepumpe_xero_betriebsart_wp',
   ]);
 
@@ -246,9 +249,10 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
   ]);
 
   const pvProductionId = findEntity(hass, manual.pv_production, [
-    /sensor\.(idm_)?.*pv_leistung/i,
+    'sensor.idm_warmepumpe_xero_pv_produktion',
     /sensor\.(idm_)?.*pv_produktion/i,
     /sensor\.(idm_)?.*pv_erzeugung/i,
+    /sensor\.(idm_)?.*pv_leistung/i,
     /sensor\.pv_power/i,
     /sensor\.solar_power/i,
     'sensor.idm_warmepumpe_xero_pv_leistung',
