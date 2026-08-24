@@ -231,7 +231,26 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
     'sensor.idm_warmepumpe_xero_zirkulationspumpe_m64',
   ]);
 
-  // Electrical & Heaters
+  // Heaters & PV
+  const electricalPowerId = findEntity(hass, manual.electrical_power, [
+    /sensor\.(idm_)?.*elektrische_momentanleistung/i,
+    /sensor\.(idm_)?.*aufnahmeleistung/i,
+    /sensor\.(idm_)?.*electrical_power/i,
+    /sensor\.(idm_)?.*power_input/i,
+    'sensor.idm_warmepumpe_xero_elektrische_momentanleistung',
+    'sensor.idm_warmepumpe_xero_aufnahmeleistung',
+  ]);
+
+  const pvProductionId = findEntity(hass, manual.pv_production, [
+    /sensor\.(idm_)?.*pv_leistung/i,
+    /sensor\.(idm_)?.*pv_produktion/i,
+    /sensor\.(idm_)?.*pv_erzeugung/i,
+    /sensor\.pv_power/i,
+    /sensor\.solar_power/i,
+    'sensor.idm_warmepumpe_xero_pv_leistung',
+    'sensor.pv_leistung',
+  ]);
+
   const heaterPowerId = findEntity(hass, manual.electric_heater_power, [
     /sensor\.(zusatzwarmeerzeuger_)?e_heizstab_leistung/i,
     /sensor\.(idm_)?.*electric_heater/i,
@@ -282,6 +301,13 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
   const outdoorTemp = getEntityNumeric(hass, outdoorTempId);
   const copCurrent = getEntityNumeric(hass, copCurrentId);
   const thermalPower = getEntityNumeric(hass, thermalPowerId);
+  const directElectricalPower = getEntityNumeric(hass, electricalPowerId);
+  const electricalPower = directElectricalPower !== undefined
+    ? directElectricalPower
+    : (thermalPower !== undefined && copCurrent !== undefined && copCurrent > 0)
+    ? parseFloat((thermalPower / copCurrent).toFixed(2))
+    : undefined;
+  const pvProduction = getEntityNumeric(hass, pvProductionId);
 
   const compressorActive = isEntityOn(hass, compressorId) || (thermalPower !== undefined && thermalPower > 0.5);
   const heatRequest = isEntityOn(hass, heatRequestId);
@@ -331,7 +357,20 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
 
     const currentTemp = stateObj.attributes.current_temperature ?? getEntityNumeric(hass, entityId);
     const targetTemp = stateObj.attributes.temperature;
-    const humidity = stateObj.attributes.current_humidity;
+
+    // Humidity resolution: from climate attribute, or matching humidity sensor
+    let humidity = stateObj.attributes.current_humidity;
+    if (humidity === undefined) {
+      const roomSlug = entityId.replace(/^(climate|sensor)\./, '');
+      const humiditySensorId = Object.keys(hass?.states || {}).find(
+        (id) => (id.includes(roomSlug) || id.includes(roomName.toLowerCase().replace(/\s+/g, '_'))) &&
+                (id.includes('feuchtigkeit') || id.includes('humidity') || id.includes('feuchte'))
+      );
+      if (humiditySensorId) {
+        humidity = getEntityNumeric(hass, humiditySensorId);
+      }
+    }
+
     const hvacAction = stateObj.attributes.hvac_action || stateObj.state;
 
     let action: 'heating' | 'cooling' | 'idle' | 'off' = 'idle';
@@ -378,7 +417,7 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
     returnTempColor: getTemperatureColor(returnTemp),
     copCurrent,
     thermalPower,
-    electricalPower: (thermalPower && copCurrent && copCurrent > 0) ? parseFloat((thermalPower / copCurrent).toFixed(2)) : undefined,
+    electricalPower,
     compressorActive,
     heatRequest,
     coolRequest,
@@ -421,6 +460,7 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
     electricHeaterPower,
     electricHeaterActive,
     pvSurplus,
+    pvProduction,
     batterySoc,
 
     // Energy & Hours
@@ -446,6 +486,7 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
       returnTemp: returnTempId,
       copCurrent: copCurrentId,
       thermalPower: thermalPowerId,
+      electricalPower: electricalPowerId,
       compressor: compressorId,
       heatRequest: heatRequestId,
       coolRequest: coolRequestId,
@@ -464,6 +505,7 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
       pumpCirculationM64: pumpCirculationM64Id,
       electricHeater: heaterPowerId,
       pvSurplus: pvSurplusId,
+      pvProduction: pvProductionId,
       batterySoc: batterySocId,
       heatProducedToday: heatProducedTodayId,
       heatingPercentage: heatingPctId,

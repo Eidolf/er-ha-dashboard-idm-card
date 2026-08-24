@@ -510,7 +510,28 @@ export const cardStyles = css`
     align-items: center;
     font-size: 0.7rem;
     color: var(--idm-text-secondary);
-    margin-top: 2px;
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .room-humidity {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.12);
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid rgba(56, 189, 248, 0.25);
+  }
+
+  .room-mode-tag {
+    font-size: 0.65rem;
+    text-transform: capitalize;
+    font-weight: 500;
   }
 
   /* Energy Bar & KPIs */

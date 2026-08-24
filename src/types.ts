@@ -46,10 +46,11 @@ export interface IdmManualEntities {
   pump_hk_b?: string;
 
   // Energy & Heaters
+  electrical_power?: string; // idm_warmepumpe_xero_elektrische_momentanleistung / aufnahmeleistung
   electric_heater_power?: string; // zusatzwarmeerzeuger_e_heizstab_leistung
   electric_heater_stage?: string; // zusatzwarmeerzeuger_e_heizstab_stufe
   pv_surplus?: string; // pv_uberschuss
-  pv_production?: string; // pv_leistung
+  pv_production?: string; // pv_leistung / pv_produktion
   battery_soc?: string; // batterie_soc
   battery_power?: string; // batterie_leistung
   heat_produced_today?: string; // warmemenge_gesamt / heute
@@ -160,6 +161,7 @@ export interface DiscoveredSystemData {
   electricHeaterPower?: number; // kW or W
   electricHeaterActive: boolean;
   pvSurplus?: number; // kW or W
+  pvProduction?: number; // kW or W
   batterySoc?: number; // %
   batteryPower?: number; // kW or W
 
@@ -192,6 +194,7 @@ export interface DiscoveredSystemData {
     returnTemp?: string;
     copCurrent?: string;
     thermalPower?: string;
+    electricalPower?: string;
     compressor?: string;
     heatRequest?: string;
     coolRequest?: string;
@@ -210,6 +213,7 @@ export interface DiscoveredSystemData {
     pumpCirculationM64?: string;
     electricHeater?: string;
     pvSurplus?: string;
+    pvProduction?: string;
     batterySoc?: string;
     heatProducedToday?: string;
     heatingPercentage?: string;

@@ -25,7 +25,7 @@ export function renderRoomsGrid(
         ${rooms.map((room) => {
           const currentStr = room.current_temp !== undefined ? `${room.current_temp.toFixed(1)}°` : '--';
           const targetStr = room.target_temp !== undefined ? `Soll: ${room.target_temp.toFixed(1)}°` : '';
-          const humStr = room.humidity !== undefined ? `${room.humidity.toFixed(0)}%` : '';
+          const humStr = room.humidity !== undefined ? `${room.humidity.toFixed(0)} %` : '--';
 
           const tileClass = `room-tile ${room.status_color || 'idle'}`;
 
@@ -42,8 +42,13 @@ export function renderRoomsGrid(
                 <span class="room-target">${targetStr}</span>
               </div>
               <div class="room-footer">
-                <span>${humStr}</span>
-                <span style="text-transform: capitalize; font-size: 0.65rem;">
+                <div class="room-humidity" title="Relative Luftfeuchtigkeit">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+                  </svg>
+                  <span>${humStr}</span>
+                </div>
+                <span class="room-mode-tag">
                   ${room.action === 'heating' ? '♨ Heizen' : room.action === 'cooling' ? '❄ Kühlen' : 'Bereit'}
                 </span>
               </div>

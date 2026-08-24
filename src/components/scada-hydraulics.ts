@@ -199,25 +199,47 @@ export function renderScadaHydraulics(
           <polygon points="122,175 138,175 130,185" fill="#94a3b8" />
           <polygon points="122,185 138,185 130,175" fill="#94a3b8" />
 
-          <!-- Internal HP Stats Overlay (COP & Thermal Power) -->
+          <!-- Internal HP Stats Overlay (COP, Thermal Power, Electrical Input, PV Production) -->
+          <!-- Row 1: COP & Thermal Power -->
           <g
             class="svg-clickable"
-            transform="translate(50, 198)"
+            transform="translate(15, 168)"
             @click="${() => onEntityClick(data.entityIds.copCurrent)}"
           >
-            <rect x="0" y="0" width="75" height="32" rx="6" fill="rgba(0, 0, 0, 0.4)" stroke="rgba(255, 255, 255, 0.08)" />
-            <text x="37" y="12" text-anchor="middle" fill="rgba(255, 255, 255, 0.6)" font-size="8">COP</text>
-            <text x="37" y="26" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700">${copStr}</text>
+            <rect x="0" y="0" width="110" height="30" rx="6" fill="rgba(0, 0, 0, 0.45)" stroke="rgba(255, 255, 255, 0.08)" />
+            <text x="55" y="11" text-anchor="middle" fill="rgba(255, 255, 255, 0.6)" font-size="8">COP</text>
+            <text x="55" y="24" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700">${copStr}</text>
           </g>
 
           <g
             class="svg-clickable"
-            transform="translate(135, 198)"
+            transform="translate(135, 168)"
             @click="${() => onEntityClick(data.entityIds.thermalPower)}"
           >
-            <rect x="0" y="0" width="75" height="32" rx="6" fill="rgba(0, 0, 0, 0.4)" stroke="rgba(255, 255, 255, 0.08)" />
-            <text x="37" y="12" text-anchor="middle" fill="rgba(255, 255, 255, 0.6)" font-size="8">LEISTUNG</text>
-            <text x="37" y="26" text-anchor="middle" fill="#ffa500" font-size="11" font-weight="700">${powerStr}</text>
+            <rect x="0" y="0" width="110" height="30" rx="6" fill="rgba(0, 0, 0, 0.45)" stroke="rgba(255, 255, 255, 0.08)" />
+            <text x="55" y="11" text-anchor="middle" fill="rgba(255, 255, 255, 0.6)" font-size="8">TH. LEISTUNG</text>
+            <text x="55" y="24" text-anchor="middle" fill="#ffa500" font-size="11" font-weight="700">${powerStr}</text>
+          </g>
+
+          <!-- Row 2: Electrical Power Input & PV Production -->
+          <g
+            class="svg-clickable"
+            transform="translate(15, 202)"
+            @click="${() => onEntityClick(data.entityIds.electricalPower)}"
+          >
+            <rect x="0" y="0" width="110" height="30" rx="6" fill="rgba(0, 0, 0, 0.45)" stroke="rgba(255, 255, 255, 0.08)" />
+            <text x="55" y="11" text-anchor="middle" fill="rgba(255, 255, 255, 0.6)" font-size="8">EL. AUFNAHME</text>
+            <text x="55" y="24" text-anchor="middle" fill="#00d2ff" font-size="11" font-weight="700">${data.electricalPower !== undefined ? `${data.electricalPower.toFixed(2)} kW` : '--'}</text>
+          </g>
+
+          <g
+            class="svg-clickable"
+            transform="translate(135, 202)"
+            @click="${() => onEntityClick(data.entityIds.pvProduction || data.entityIds.pvSurplus)}"
+          >
+            <rect x="0" y="0" width="110" height="30" rx="6" fill="rgba(0, 0, 0, 0.45)" stroke="rgba(255, 255, 255, 0.08)" />
+            <text x="55" y="11" text-anchor="middle" fill="rgba(255, 255, 255, 0.6)" font-size="8">PV PRODUKTION</text>
+            <text x="55" y="24" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="700">${data.pvProduction !== undefined ? `${data.pvProduction.toFixed(1)} kW` : (data.pvSurplus !== undefined ? `${data.pvSurplus.toFixed(1)} kW` : '--')}</text>
           </g>
         </g>
 
