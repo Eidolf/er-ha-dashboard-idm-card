@@ -152,84 +152,89 @@ export function renderScadaHydraulics(
             x="0"
             y="0"
             width="260"
-            height="34"
+            height="32"
             rx="16"
             fill="rgba(0, 132, 255, 0.12)"
             class="svg-clickable"
             @click="${() => onEntityClick(data.entityIds.operatingMode)}"
           />
-          <text x="130" y="22" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700" letter-spacing="0.6">
+          <text x="130" y="21" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700" letter-spacing="0.6">
             IDM WÄRMEPUMPE
           </text>
 
-          <!-- Refrigerant Circuit Graphic (Thermodynamic Cycle) -->
+          <!-- ========================================== -->
+          <!-- TOP ROW: Thermodynamic KPIs (Above Cycle) -->
+          <!-- ========================================== -->
+          <g
+            class="svg-clickable"
+            transform="translate(15, 38)"
+            @click="${() => onEntityClick(data.entityIds.copCurrent)}"
+          >
+            <rect x="0" y="0" width="110" height="28" rx="6" fill="rgba(0, 0, 0, 0.45)" stroke="rgba(255, 255, 255, 0.08)" />
+            <text x="55" y="10" text-anchor="middle" fill="rgba(255, 255, 255, 0.6)" font-size="8">COP</text>
+            <text x="55" y="23" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700">${copStr}</text>
+          </g>
+
+          <g
+            class="svg-clickable"
+            transform="translate(135, 38)"
+            @click="${() => onEntityClick(data.entityIds.thermalPower)}"
+          >
+            <rect x="0" y="0" width="110" height="28" rx="6" fill="rgba(0, 0, 0, 0.45)" stroke="rgba(255, 255, 255, 0.08)" />
+            <text x="55" y="10" text-anchor="middle" fill="rgba(255, 255, 255, 0.6)" font-size="8">TH. LEISTUNG</text>
+            <text x="55" y="23" text-anchor="middle" fill="#ffa500" font-size="11" font-weight="700">${powerStr}</text>
+          </g>
+
+          <!-- ========================================== -->
+          <!-- MIDDLE: Refrigerant Cycle Schematic       -->
+          <!-- ========================================== -->
           <!-- Evaporator Coil Left -->
-          <path d="M 25 70 L 25 170" stroke="#00c8ff" stroke-width="6" stroke-dasharray="6,4" stroke-linecap="round" />
-          <text x="25" y="190" text-anchor="middle" fill="rgba(255, 255, 255, 0.5)" font-size="8">Verdampfer</text>
+          <path d="M 25 80 L 25 170" stroke="#00c8ff" stroke-width="6" stroke-dasharray="6,4" stroke-linecap="round" />
+          <text x="25" y="186" text-anchor="middle" fill="rgba(255, 255, 255, 0.5)" font-size="8">Verdampfer</text>
 
           <!-- Condenser Coil Right -->
-          <path d="M 235 70 L 235 170" stroke="${data.flowTempColor}" stroke-width="6" stroke-dasharray="6,4" stroke-linecap="round" />
-          <text x="235" y="190" text-anchor="middle" fill="rgba(255, 255, 255, 0.5)" font-size="8">Kondensator</text>
+          <path d="M 235 80 L 235 170" stroke="${data.flowTempColor}" stroke-width="6" stroke-dasharray="6,4" stroke-linecap="round" />
+          <text x="235" y="186" text-anchor="middle" fill="rgba(255, 255, 255, 0.5)" font-size="8">Kondensator</text>
 
           <!-- Internal Circuit Lines -->
-          <path d="M 25 70 Q 130 50 130 80" fill="none" stroke="#00c8ff" stroke-width="2.5" />
-          <path d="M 130 115 Q 130 50 235 70" fill="none" stroke="${data.flowTempColor}" stroke-width="2.5" />
-          <path d="M 235 170 Q 130 200 130 180" fill="none" stroke="${data.returnTempColor}" stroke-width="2.5" />
-          <path d="M 130 180 Q 130 200 25 170" fill="none" stroke="#00c8ff" stroke-width="2.5" />
+          <path d="M 25 80 Q 130 70 130 92" fill="none" stroke="#00c8ff" stroke-width="2.5" />
+          <path d="M 130 144 Q 130 70 235 80" fill="none" stroke="${data.flowTempColor}" stroke-width="2.5" />
+          <path d="M 235 170 Q 130 188 130 174" fill="none" stroke="${data.returnTempColor}" stroke-width="2.5" />
+          <path d="M 130 174 Q 130 188 25 170" fill="none" stroke="#00c8ff" stroke-width="2.5" />
 
           <!-- COMPRESSOR (Verdichter 1) Center Element -->
           <g
             id="compressor-symbol"
             class="svg-clickable"
-            transform="translate(130, 95)"
+            transform="translate(130, 118)"
             @click="${() => onEntityClick(data.entityIds.compressor)}"
           >
-            <circle cx="0" cy="0" r="24" fill="#0f172a" stroke="${compressorActive ? '#00d2ff' : 'rgba(255, 255, 255, 0.2)'}" stroke-width="2" class="${compressorActive ? 'pump-glow' : ''}" />
+            <circle cx="0" cy="0" r="22" fill="#0f172a" stroke="${compressorActive ? '#00d2ff' : 'rgba(255, 255, 255, 0.2)'}" stroke-width="2" class="${compressorActive ? 'pump-glow' : ''}" />
             <g class="${compressorActive && animEnabled ? 'rotating-compressor' : ''}">
-              <path d="M0,0 Q-10,-12 -18,0 Q-10,12 0,0" fill="${compressorActive ? '#00d2ff' : '#64748b'}" opacity="0.8" />
-              <path d="M0,0 Q10,-12 18,0 Q10,12 0,0" fill="${compressorActive ? '#00d2ff' : '#64748b'}" opacity="0.8" />
-              <circle cx="0" cy="0" r="4" fill="#ffffff" />
+              <path d="M0,0 Q-9,-11 -16,0 Q-9,11 0,0" fill="${compressorActive ? '#00d2ff' : '#64748b'}" opacity="0.8" />
+              <path d="M0,0 Q9,-11 16,0 Q9,11 0,0" fill="${compressorActive ? '#00d2ff' : '#64748b'}" opacity="0.8" />
+              <circle cx="0" cy="0" r="3.5" fill="#ffffff" />
             </g>
-            <text x="0" y="36" text-anchor="middle" fill="${compressorActive ? '#00d2ff' : 'rgba(255, 255, 255, 0.6)'}" font-size="9" font-weight="700">
+            <text x="0" y="32" text-anchor="middle" fill="${compressorActive ? '#00d2ff' : 'rgba(255, 255, 255, 0.6)'}" font-size="8.5" font-weight="700">
               VERDICHTER ${compressorActive ? 'AN' : 'AUS'}
             </text>
           </g>
 
           <!-- Expansion Valve -->
-          <polygon points="122,175 138,175 130,185" fill="#94a3b8" />
-          <polygon points="122,185 138,185 130,175" fill="#94a3b8" />
+          <polygon points="124,168 136,168 130,176" fill="#94a3b8" />
+          <polygon points="124,176 136,176 130,168" fill="#94a3b8" />
 
-          <!-- Internal HP Stats Overlay (COP, Thermal Power, Electrical Input, PV Production) -->
-          <!-- Row 1: COP & Thermal Power -->
-          <g
-            class="svg-clickable"
-            transform="translate(15, 168)"
-            @click="${() => onEntityClick(data.entityIds.copCurrent)}"
-          >
-            <rect x="0" y="0" width="110" height="30" rx="6" fill="rgba(0, 0, 0, 0.45)" stroke="rgba(255, 255, 255, 0.08)" />
-            <text x="55" y="11" text-anchor="middle" fill="rgba(255, 255, 255, 0.6)" font-size="8">COP</text>
-            <text x="55" y="24" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700">${copStr}</text>
-          </g>
-
-          <g
-            class="svg-clickable"
-            transform="translate(135, 168)"
-            @click="${() => onEntityClick(data.entityIds.thermalPower)}"
-          >
-            <rect x="0" y="0" width="110" height="30" rx="6" fill="rgba(0, 0, 0, 0.45)" stroke="rgba(255, 255, 255, 0.08)" />
-            <text x="55" y="11" text-anchor="middle" fill="rgba(255, 255, 255, 0.6)" font-size="8">TH. LEISTUNG</text>
-            <text x="55" y="24" text-anchor="middle" fill="#ffa500" font-size="11" font-weight="700">${powerStr}</text>
-          </g>
-
-          <!-- Row 2: Electrical Power Input & PV Production -->
+          <!-- ========================================== -->
+          <!-- BOTTOM ROW: Electrical & PV KPIs (Below)  -->
+          <!-- ========================================== -->
           <g
             class="svg-clickable"
             transform="translate(15, 202)"
             @click="${() => onEntityClick(data.entityIds.electricalPower)}"
           >
-            <rect x="0" y="0" width="110" height="30" rx="6" fill="rgba(0, 0, 0, 0.45)" stroke="rgba(255, 255, 255, 0.08)" />
-            <text x="55" y="11" text-anchor="middle" fill="rgba(255, 255, 255, 0.6)" font-size="8">EL. AUFNAHME</text>
-            <text x="55" y="24" text-anchor="middle" fill="#00d2ff" font-size="11" font-weight="700">${data.electricalPower !== undefined ? `${data.electricalPower.toFixed(2)} kW` : '--'}</text>
+            <rect x="0" y="0" width="110" height="28" rx="6" fill="rgba(0, 0, 0, 0.45)" stroke="rgba(255, 255, 255, 0.08)" />
+            <text x="55" y="10" text-anchor="middle" fill="rgba(255, 255, 255, 0.6)" font-size="8">EL. AUFNAHME</text>
+            <text x="55" y="23" text-anchor="middle" fill="#00d2ff" font-size="11" font-weight="700">${data.electricalPower !== undefined ? `${data.electricalPower.toFixed(2)} kW` : '--'}</text>
           </g>
 
           <g
@@ -237,9 +242,9 @@ export function renderScadaHydraulics(
             transform="translate(135, 202)"
             @click="${() => onEntityClick(data.entityIds.pvProduction || data.entityIds.pvSurplus)}"
           >
-            <rect x="0" y="0" width="110" height="30" rx="6" fill="rgba(0, 0, 0, 0.45)" stroke="rgba(255, 255, 255, 0.08)" />
-            <text x="55" y="11" text-anchor="middle" fill="rgba(255, 255, 255, 0.6)" font-size="8">PV PRODUKTION</text>
-            <text x="55" y="24" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="700">${data.pvProduction !== undefined ? `${data.pvProduction.toFixed(1)} kW` : (data.pvSurplus !== undefined ? `${data.pvSurplus.toFixed(1)} kW` : '--')}</text>
+            <rect x="0" y="0" width="110" height="28" rx="6" fill="rgba(0, 0, 0, 0.45)" stroke="rgba(255, 255, 255, 0.08)" />
+            <text x="55" y="10" text-anchor="middle" fill="rgba(255, 255, 255, 0.6)" font-size="8">PV PRODUKTION</text>
+            <text x="55" y="23" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="700">${data.pvProduction !== undefined ? `${data.pvProduction.toFixed(1)} kW` : (data.pvSurplus !== undefined ? `${data.pvSurplus.toFixed(1)} kW` : '--')}</text>
           </g>
         </g>
 
