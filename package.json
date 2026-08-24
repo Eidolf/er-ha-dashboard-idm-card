@@ -1,6 +1,6 @@
 {
   "name": "er-ha-dashboard-idm-card",
-  "version": "1.0.0-pre4",
+  "version": "1.0.0-pre5",
   "type": "module",
   "description": "A modern, premium Home Assistant Lovelace card for IDM heat pumps with SCADA hydraulics animation, zone modules, and energy dashboard",
   "main": "dist/idm-heatpump-card.js",

@@ -233,10 +233,14 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
 
   // Heaters & PV
   const electricalPowerId = findEntity(hass, manual.electrical_power, [
+    /sensor\.(idm_)?.*elektrische_leistungsaufnahme(_warmepumpe)?/i,
+    /sensor\.(idm_)?.*leistungsaufnahme(_warmepumpe)?/i,
+    /sensor\.(idm_)?.*elektrische_leistung/i,
     /sensor\.(idm_)?.*elektrische_momentanleistung/i,
     /sensor\.(idm_)?.*aufnahmeleistung/i,
     /sensor\.(idm_)?.*electrical_power/i,
     /sensor\.(idm_)?.*power_input/i,
+    'sensor.idm_warmepumpe_xero_elektrische_leistungsaufnahme_warmepumpe',
     'sensor.idm_warmepumpe_xero_elektrische_momentanleistung',
     'sensor.idm_warmepumpe_xero_aufnahmeleistung',
   ]);

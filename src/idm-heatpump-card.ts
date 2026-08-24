@@ -23,7 +23,7 @@ import './editor/idm-card-editor';
 });
 
 console.info(
-  '%c IDM-HEATPUMP-CARD %c v1.0.0-pre4 ',
+  '%c IDM-HEATPUMP-CARD %c v1.0.0-pre5 ',
   'color: white; background: #0084ff; font-weight: 700; border-radius: 4px 0 0 4px; padding: 2px 6px;',
   'color: #0084ff; background: rgba(0, 132, 255, 0.15); font-weight: 700; border-radius: 0 4px 4px 0; padding: 2px 6px;'
 );

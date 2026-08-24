@@ -230,7 +230,7 @@ export function renderScadaHydraulics(
           <g
             class="svg-clickable"
             transform="translate(15, 202)"
-            @click="${() => onEntityClick(data.entityIds.electricalPower)}"
+            @click="${() => onEntityClick(data.entityIds.electricalPower || data.entityIds.thermalPower || data.entityIds.compressor)}"
           >
             <rect x="0" y="0" width="110" height="28" rx="6" fill="rgba(0, 0, 0, 0.45)" stroke="rgba(255, 255, 255, 0.08)" />
             <text x="55" y="10" text-anchor="middle" fill="rgba(255, 255, 255, 0.6)" font-size="8">EL. AUFNAHME</text>
