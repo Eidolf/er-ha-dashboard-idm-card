@@ -23,7 +23,7 @@ import './editor/idm-card-editor';
 });
 
 console.info(
-  '%c IDM-HEATPUMP-CARD %c v1.0.0-pre6 ',
+  '%c IDM-HEATPUMP-CARD %c v1.0.0-pre7 ',
   'color: white; background: #0084ff; font-weight: 700; border-radius: 4px 0 0 4px; padding: 2px 6px;',
   'color: #0084ff; background: rgba(0, 132, 255, 0.15); font-weight: 700; border-radius: 0 4px 4px 0; padding: 2px 6px;'
 );
@@ -169,6 +169,7 @@ export class IdmHeatpumpCard extends LitElement implements LovelaceCard {
 
   private _renderActiveView(data: DiscoveredSystemData): TemplateResult {
     const handleEntity = (entityId?: string) => this._handleEntityClick(entityId);
+    const handleToggle = (entityId?: string) => this._handleToggleEntity(entityId);
 
     switch (this._activeView) {
       case 'compact':
@@ -180,7 +181,7 @@ export class IdmHeatpumpCard extends LitElement implements LovelaceCard {
       case 'system':
       default:
         return html`
-          ${renderScadaHydraulics(data, this._config, handleEntity)}
+          ${renderScadaHydraulics(data, this._config, handleEntity, handleToggle)}
           ${renderEnergyBar(data, this._config, handleEntity)}
           ${this._config.show_rooms !== false
             ? renderRoomsGrid(data.rooms, this.hass, (entityId) => this._handleEntityClick(entityId))
@@ -196,6 +197,18 @@ export class IdmHeatpumpCard extends LitElement implements LovelaceCard {
   private _handleEntityClick(entityId?: string): void {
     if (!entityId) return;
     fireEvent(this, 'hass-more-info', { entityId });
+  }
+
+  private _handleToggleEntity(entityId?: string): void {
+    if (!entityId || !this.hass) return;
+    const domain = entityId.split('.')[0];
+    if (domain === 'switch') {
+      this.hass.callService('switch', 'toggle', { entity_id: entityId });
+    } else if (domain === 'button') {
+      this.hass.callService('button', 'press', { entity_id: entityId });
+    } else {
+      this.hass.callService('homeassistant', 'toggle', { entity_id: entityId });
+    }
   }
 
   static styles = cardStyles;

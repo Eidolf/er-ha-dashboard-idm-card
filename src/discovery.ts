@@ -179,6 +179,15 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
     'binary_sensor.warmwasser_warmwasseranforderung',
   ]);
 
+  const dhwBoostId = findEntity(hass, manual.dhw_boost, [
+    'switch.idm_warmepumpe_xero_einmalige_ww_anforderung',
+    /switch\.(idm_)?.*einmalige_ww_anforderung/i,
+    /switch\.(idm_)?.*(einmalige_)?warmwasser(anforderung|ladung)/i,
+    /switch\.(idm_)?.*dhw_boost/i,
+    /switch\.(idm_)?.*dhw_one_time/i,
+    /button\.(idm_)?.*einmalige_ww_anforderung/i,
+  ]);
+
   const dhwModeId = findEntity(hass, manual.dhw_mode, [
     /sensor\.(warmwasser_)?betriebsart(_ww)?/i,
     /water_heater\.warmwasser.*/i,
@@ -325,6 +334,7 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
   const dhwTempBottom = getEntityNumeric(hass, dhwBottomId);
   const dhwTargetTemp = getEntityNumeric(hass, dhwTargetId);
   const dhwRequest = isEntityOn(hass, dhwRequestId);
+  const dhwBoost = isEntityOn(hass, dhwBoostId);
 
   // Pump states
   const pumpSourceVal = getEntityState(hass, pumpSourceM15Id);
@@ -436,6 +446,7 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
     dhwTempBottom,
     dhwTargetTemp,
     dhwRequest,
+    dhwBoost,
     dhwMode: getEntityState(hass, dhwModeId) || 'auto',
     dhwColorTop: getTemperatureColor(dhwTempTop),
     dhwColorBottom: getTemperatureColor(dhwTempBottom),
@@ -503,6 +514,7 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
       dhwTempBottom: dhwBottomId,
       dhwTargetTemp: dhwTargetId,
       dhwRequest: dhwRequestId,
+      dhwBoost: dhwBoostId,
       dhwMode: dhwModeId,
       hkAFlow: hkAFlowId,
       hkATargetFlow: hkATargetFlowId,

@@ -175,6 +175,18 @@ export class IdmHeatpumpCardEditor extends LitElement implements LovelaceCardEdi
         </div>
 
         <div class="editor-row">
+          <label class="editor-label">Einmalige WW-Anforderung (1x Boost)</label>
+          <input
+            type="text"
+            class="editor-input"
+            .value="${entities.dhw_boost || ''}"
+            .entityKey="${'dhw_boost'}"
+            @input="${this._entityChanged}"
+            placeholder="switch.idm_warmepumpe_xero_einmalige_ww_anforderung"
+          />
+        </div>
+
+        <div class="editor-row">
           <label class="editor-label">Systembetriebsart (Modus)</label>
           <input
             type="text"

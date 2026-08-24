@@ -1,4 +1,4 @@
-function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPropertyDescriptor(t,i):r;if("object"==typeof Reflect&&"function"==typeof Reflect.decorate)a=Reflect.decorate(e,t,i,r);else for(var n=e.length-1;n>=0;n--)(s=e[n])&&(a=(o<3?s(a):o>3?s(t,i,a):s(t,i))||a);return o>3&&a&&Object.defineProperty(t,i,a),a}"function"==typeof SuppressedError&&SuppressedError;const t=globalThis,i=t.ShadowRoot&&(void 0===t.ShadyCSS||t.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,r=Symbol(),s=new WeakMap;let o=class{constructor(e,t,i){if(this._$cssResult$=!0,i!==r)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=e,this.t=t}get styleSheet(){let e=this.o;const t=this.t;if(i&&void 0===e){const i=void 0!==t&&1===t.length;i&&(e=s.get(t)),void 0===e&&((this.o=e=new CSSStyleSheet).replaceSync(this.cssText),i&&s.set(t,e))}return e}toString(){return this.cssText}};const a=(e,...t)=>{const i=1===e.length?e[0]:t.reduce((t,i,r)=>t+(e=>{if(!0===e._$cssResult$)return e.cssText;if("number"==typeof e)return e;throw Error("Value passed to 'css' function must be a 'css' function result: "+e+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(i)+e[r+1],e[0]);return new o(i,e,r)},n=i?e=>e:e=>e instanceof CSSStyleSheet?(e=>{let t="";for(const i of e.cssRules)t+=i.cssText;return(e=>new o("string"==typeof e?e:e+"",void 0,r))(t)})(e):e,{is:l,defineProperty:c,getOwnPropertyDescriptor:d,getOwnPropertyNames:p,getOwnPropertySymbols:h,getPrototypeOf:m}=Object,u=globalThis,f=u.trustedTypes,g=f?f.emptyScript:"",_=u.reactiveElementPolyfillSupport,b=(e,t)=>e,v={toAttribute(e,t){switch(t){case Boolean:e=e?g:null;break;case Object:case Array:e=null==e?e:JSON.stringify(e)}return e},fromAttribute(e,t){let i=e;switch(t){case Boolean:i=null!==e;break;case Number:i=null===e?null:Number(e);break;case Object:case Array:try{i=JSON.parse(e)}catch(e){i=null}}return i}},w=(e,t)=>!l(e,t),y={attribute:!0,type:String,converter:v,reflect:!1,useDefault:!1,hasChanged:w};Symbol.metadata??=Symbol("metadata"),u.litPropertyMetadata??=new WeakMap;let x=class extends HTMLElement{static addInitializer(e){this._$Ei(),(this.l??=[]).push(e)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(e,t=y){if(t.state&&(t.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(e)&&((t=Object.create(t)).wrapped=!0),this.elementProperties.set(e,t),!t.noAccessor){const i=Symbol(),r=this.getPropertyDescriptor(e,i,t);void 0!==r&&c(this.prototype,e,r)}}static getPropertyDescriptor(e,t,i){const{get:r,set:s}=d(this.prototype,e)??{get(){return this[t]},set(e){this[t]=e}};return{get:r,set(t){const o=r?.call(this);s?.call(this,t),this.requestUpdate(e,o,i)},configurable:!0,enumerable:!0}}static getPropertyOptions(e){return this.elementProperties.get(e)??y}static _$Ei(){if(this.hasOwnProperty(b("elementProperties")))return;const e=m(this);e.finalize(),void 0!==e.l&&(this.l=[...e.l]),this.elementProperties=new Map(e.elementProperties)}static finalize(){if(this.hasOwnProperty(b("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(b("properties"))){const e=this.properties,t=[...p(e),...h(e)];for(const i of t)this.createProperty(i,e[i])}const e=this[Symbol.metadata];if(null!==e){const t=litPropertyMetadata.get(e);if(void 0!==t)for(const[e,i]of t)this.elementProperties.set(e,i)}this._$Eh=new Map;for(const[e,t]of this.elementProperties){const i=this._$Eu(e,t);void 0!==i&&this._$Eh.set(i,e)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(e){const t=[];if(Array.isArray(e)){const i=new Set(e.flat(1/0).reverse());for(const e of i)t.unshift(n(e))}else void 0!==e&&t.push(n(e));return t}static _$Eu(e,t){const i=t.attribute;return!1===i?void 0:"string"==typeof i?i:"string"==typeof e?e.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(e=>this.enableUpdating=e),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(e=>e(this))}addController(e){(this._$EO??=new Set).add(e),void 0!==this.renderRoot&&this.isConnected&&e.hostConnected?.()}removeController(e){this._$EO?.delete(e)}_$E_(){const e=new Map,t=this.constructor.elementProperties;for(const i of t.keys())this.hasOwnProperty(i)&&(e.set(i,this[i]),delete this[i]);e.size>0&&(this._$Ep=e)}createRenderRoot(){const e=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return((e,r)=>{if(i)e.adoptedStyleSheets=r.map(e=>e instanceof CSSStyleSheet?e:e.styleSheet);else for(const i of r){const r=document.createElement("style"),s=t.litNonce;void 0!==s&&r.setAttribute("nonce",s),r.textContent=i.cssText,e.appendChild(r)}})(e,this.constructor.elementStyles),e}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(e=>e.hostConnected?.())}enableUpdating(e){}disconnectedCallback(){this._$EO?.forEach(e=>e.hostDisconnected?.())}attributeChangedCallback(e,t,i){this._$AK(e,i)}_$ET(e,t){const i=this.constructor.elementProperties.get(e),r=this.constructor._$Eu(e,i);if(void 0!==r&&!0===i.reflect){const s=(void 0!==i.converter?.toAttribute?i.converter:v).toAttribute(t,i.type);this._$Em=e,null==s?this.removeAttribute(r):this.setAttribute(r,s),this._$Em=null}}_$AK(e,t){const i=this.constructor,r=i._$Eh.get(e);if(void 0!==r&&this._$Em!==r){const e=i.getPropertyOptions(r),s="function"==typeof e.converter?{fromAttribute:e.converter}:void 0!==e.converter?.fromAttribute?e.converter:v;this._$Em=r;const o=s.fromAttribute(t,e.type);this[r]=o??this._$Ej?.get(r)??o,this._$Em=null}}requestUpdate(e,t,i,r=!1,s){if(void 0!==e){const o=this.constructor;if(!1===r&&(s=this[e]),i??=o.getPropertyOptions(e),!((i.hasChanged??w)(s,t)||i.useDefault&&i.reflect&&s===this._$Ej?.get(e)&&!this.hasAttribute(o._$Eu(e,i))))return;this.C(e,t,i)}!1===this.isUpdatePending&&(this._$ES=this._$EP())}C(e,t,{useDefault:i,reflect:r,wrapped:s},o){i&&!(this._$Ej??=new Map).has(e)&&(this._$Ej.set(e,o??t??this[e]),!0!==s||void 0!==o)||(this._$AL.has(e)||(this.hasUpdated||i||(t=void 0),this._$AL.set(e,t)),!0===r&&this._$Em!==e&&(this._$Eq??=new Set).add(e))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(e){Promise.reject(e)}const e=this.scheduleUpdate();return null!=e&&await e,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(const[e,t]of this._$Ep)this[e]=t;this._$Ep=void 0}const e=this.constructor.elementProperties;if(e.size>0)for(const[t,i]of e){const{wrapped:e}=i,r=this[t];!0!==e||this._$AL.has(t)||void 0===r||this.C(t,void 0,i,r)}}let e=!1;const t=this._$AL;try{e=this.shouldUpdate(t),e?(this.willUpdate(t),this._$EO?.forEach(e=>e.hostUpdate?.()),this.update(t)):this._$EM()}catch(t){throw e=!1,this._$EM(),t}e&&this._$AE(t)}willUpdate(e){}_$AE(e){this._$EO?.forEach(e=>e.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(e)),this.updated(e)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(e){return!0}update(e){this._$Eq&&=this._$Eq.forEach(e=>this._$ET(e,this[e])),this._$EM()}updated(e){}firstUpdated(e){}};x.elementStyles=[],x.shadowRootOptions={mode:"open"},x[b("elementProperties")]=new Map,x[b("finalized")]=new Map,_?.({ReactiveElement:x}),(u.reactiveElementVersions??=[]).push("2.1.2");const $=globalThis,k=e=>e,A=$.trustedTypes,C=A?A.createPolicy("lit-html",{createHTML:e=>e}):void 0,T="$lit$",S=`lit$${Math.random().toFixed(9).slice(2)}$`,P="?"+S,M=`<${P}>`,E=document,z=()=>E.createComment(""),I=e=>null===e||"object"!=typeof e&&"function"!=typeof e,R=Array.isArray,H="[ \t\n\f\r]",O=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,L=/-->/g,F=/>/g,V=RegExp(`>|${H}(?:([^\\s"'>=/]+)(${H}*=${H}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`,"g"),B=/'/g,U=/"/g,W=/^(?:script|style|textarea|title)$/i,D=(e=>(t,...i)=>({_$litType$:e,strings:t,values:i}))(1),N=Symbol.for("lit-noChange"),q=Symbol.for("lit-nothing"),K=new WeakMap,j=E.createTreeWalker(E,129);function G(e,t){if(!R(e)||!e.hasOwnProperty("raw"))throw Error("invalid template strings array");return void 0!==C?C.createHTML(t):t}const Q=(e,t)=>{const i=e.length-1,r=[];let s,o=2===t?"<svg>":3===t?"<math>":"",a=O;for(let t=0;t<i;t++){const i=e[t];let n,l,c=-1,d=0;for(;d<i.length&&(a.lastIndex=d,l=a.exec(i),null!==l);)d=a.lastIndex,a===O?"!--"===l[1]?a=L:void 0!==l[1]?a=F:void 0!==l[2]?(W.test(l[2])&&(s=RegExp("</"+l[2],"g")),a=V):void 0!==l[3]&&(a=V):a===V?">"===l[0]?(a=s??O,c=-1):void 0===l[1]?c=-2:(c=a.lastIndex-l[2].length,n=l[1],a=void 0===l[3]?V:'"'===l[3]?U:B):a===U||a===B?a=V:a===L||a===F?a=O:(a=V,s=void 0);const p=a===V&&e[t+1].startsWith("/>")?" ":"";o+=a===O?i+M:c>=0?(r.push(n),i.slice(0,c)+T+i.slice(c)+S+p):i+S+(-2===c?t:p)}return[G(e,o+(e[i]||"<?>")+(2===t?"</svg>":3===t?"</math>":"")),r]};class Z{constructor({strings:e,_$litType$:t},i){let r;this.parts=[];let s=0,o=0;const a=e.length-1,n=this.parts,[l,c]=Q(e,t);if(this.el=Z.createElement(l,i),j.currentNode=this.el.content,2===t||3===t){const e=this.el.content.firstChild;e.replaceWith(...e.childNodes)}for(;null!==(r=j.nextNode())&&n.length<a;){if(1===r.nodeType){if(r.hasAttributes())for(const e of r.getAttributeNames())if(e.endsWith(T)){const t=c[o++],i=r.getAttribute(e).split(S),a=/([.?@])?(.*)/.exec(t);n.push({type:1,index:s,name:a[2],strings:i,ctor:"."===a[1]?te:"?"===a[1]?ie:"@"===a[1]?re:ee}),r.removeAttribute(e)}else e.startsWith(S)&&(n.push({type:6,index:s}),r.removeAttribute(e));if(W.test(r.tagName)){const e=r.textContent.split(S),t=e.length-1;if(t>0){r.textContent=A?A.emptyScript:"";for(let i=0;i<t;i++)r.append(e[i],z()),j.nextNode(),n.push({type:2,index:++s});r.append(e[t],z())}}}else if(8===r.nodeType)if(r.data===P)n.push({type:2,index:s});else{let e=-1;for(;-1!==(e=r.data.indexOf(S,e+1));)n.push({type:7,index:s}),e+=S.length-1}s++}}static createElement(e,t){const i=E.createElement("template");return i.innerHTML=e,i}}function Y(e,t,i=e,r){if(t===N)return t;let s=void 0!==r?i._$Co?.[r]:i._$Cl;const o=I(t)?void 0:t._$litDirective$;return s?.constructor!==o&&(s?._$AO?.(!1),void 0===o?s=void 0:(s=new o(e),s._$AT(e,i,r)),void 0!==r?(i._$Co??=[])[r]=s:i._$Cl=s),void 0!==s&&(t=Y(e,s._$AS(e,t.values),s,r)),t}class J{constructor(e,t){this._$AV=[],this._$AN=void 0,this._$AD=e,this._$AM=t}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(e){const{el:{content:t},parts:i}=this._$AD,r=(e?.creationScope??E).importNode(t,!0);j.currentNode=r;let s=j.nextNode(),o=0,a=0,n=i[0];for(;void 0!==n;){if(o===n.index){let t;2===n.type?t=new X(s,s.nextSibling,this,e):1===n.type?t=new n.ctor(s,n.name,n.strings,this,e):6===n.type&&(t=new se(s,this,e)),this._$AV.push(t),n=i[++a]}o!==n?.index&&(s=j.nextNode(),o++)}return j.currentNode=E,r}p(e){let t=0;for(const i of this._$AV)void 0!==i&&(void 0!==i.strings?(i._$AI(e,i,t),t+=i.strings.length-2):i._$AI(e[t])),t++}}class X{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(e,t,i,r){this.type=2,this._$AH=q,this._$AN=void 0,this._$AA=e,this._$AB=t,this._$AM=i,this.options=r,this._$Cv=r?.isConnected??!0}get parentNode(){let e=this._$AA.parentNode;const t=this._$AM;return void 0!==t&&11===e?.nodeType&&(e=t.parentNode),e}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(e,t=this){e=Y(this,e,t),I(e)?e===q||null==e||""===e?(this._$AH!==q&&this._$AR(),this._$AH=q):e!==this._$AH&&e!==N&&this._(e):void 0!==e._$litType$?this.$(e):void 0!==e.nodeType?this.T(e):(e=>R(e)||"function"==typeof e?.[Symbol.iterator])(e)?this.k(e):this._(e)}O(e){return this._$AA.parentNode.insertBefore(e,this._$AB)}T(e){this._$AH!==e&&(this._$AR(),this._$AH=this.O(e))}_(e){this._$AH!==q&&I(this._$AH)?this._$AA.nextSibling.data=e:this.T(E.createTextNode(e)),this._$AH=e}$(e){const{values:t,_$litType$:i}=e,r="number"==typeof i?this._$AC(e):(void 0===i.el&&(i.el=Z.createElement(G(i.h,i.h[0]),this.options)),i);if(this._$AH?._$AD===r)this._$AH.p(t);else{const e=new J(r,this),i=e.u(this.options);e.p(t),this.T(i),this._$AH=e}}_$AC(e){let t=K.get(e.strings);return void 0===t&&K.set(e.strings,t=new Z(e)),t}k(e){R(this._$AH)||(this._$AH=[],this._$AR());const t=this._$AH;let i,r=0;for(const s of e)r===t.length?t.push(i=new X(this.O(z()),this.O(z()),this,this.options)):i=t[r],i._$AI(s),r++;r<t.length&&(this._$AR(i&&i._$AB.nextSibling,r),t.length=r)}_$AR(e=this._$AA.nextSibling,t){for(this._$AP?.(!1,!0,t);e!==this._$AB;){const t=k(e).nextSibling;k(e).remove(),e=t}}setConnected(e){void 0===this._$AM&&(this._$Cv=e,this._$AP?.(e))}}class ee{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(e,t,i,r,s){this.type=1,this._$AH=q,this._$AN=void 0,this.element=e,this.name=t,this._$AM=r,this.options=s,i.length>2||""!==i[0]||""!==i[1]?(this._$AH=Array(i.length-1).fill(new String),this.strings=i):this._$AH=q}_$AI(e,t=this,i,r){const s=this.strings;let o=!1;if(void 0===s)e=Y(this,e,t,0),o=!I(e)||e!==this._$AH&&e!==N,o&&(this._$AH=e);else{const r=e;let a,n;for(e=s[0],a=0;a<s.length-1;a++)n=Y(this,r[i+a],t,a),n===N&&(n=this._$AH[a]),o||=!I(n)||n!==this._$AH[a],n===q?e=q:e!==q&&(e+=(n??"")+s[a+1]),this._$AH[a]=n}o&&!r&&this.j(e)}j(e){e===q?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,e??"")}}class te extends ee{constructor(){super(...arguments),this.type=3}j(e){this.element[this.name]=e===q?void 0:e}}class ie extends ee{constructor(){super(...arguments),this.type=4}j(e){this.element.toggleAttribute(this.name,!!e&&e!==q)}}class re extends ee{constructor(e,t,i,r,s){super(e,t,i,r,s),this.type=5}_$AI(e,t=this){if((e=Y(this,e,t,0)??q)===N)return;const i=this._$AH,r=e===q&&i!==q||e.capture!==i.capture||e.once!==i.once||e.passive!==i.passive,s=e!==q&&(i===q||r);r&&this.element.removeEventListener(this.name,this,i),s&&this.element.addEventListener(this.name,this,e),this._$AH=e}handleEvent(e){"function"==typeof this._$AH?this._$AH.call(this.options?.host??this.element,e):this._$AH.handleEvent(e)}}class se{constructor(e,t,i){this.element=e,this.type=6,this._$AN=void 0,this._$AM=t,this.options=i}get _$AU(){return this._$AM._$AU}_$AI(e){Y(this,e)}}const oe=$.litHtmlPolyfillSupport;oe?.(Z,X),($.litHtmlVersions??=[]).push("3.3.3");const ae=globalThis;class ne extends x{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){const e=super.createRenderRoot();return this.renderOptions.renderBefore??=e.firstChild,e}update(e){const t=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(e),this._$Do=((e,t,i)=>{const r=i?.renderBefore??t;let s=r._$litPart$;if(void 0===s){const e=i?.renderBefore??null;r._$litPart$=s=new X(t.insertBefore(z(),e),e,void 0,i??{})}return s._$AI(e),s})(t,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return N}}ne._$litElement$=!0,ne.finalized=!0,ae.litElementHydrateSupport?.({LitElement:ne});const le=ae.litElementPolyfillSupport;le?.({LitElement:ne}),(ae.litElementVersions??=[]).push("4.2.2");const ce=e=>(t,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(e,t)}):customElements.define(e,t)},de={attribute:!0,type:String,converter:v,reflect:!1,hasChanged:w},pe=(e=de,t,i)=>{const{kind:r,metadata:s}=i;let o=globalThis.litPropertyMetadata.get(s);if(void 0===o&&globalThis.litPropertyMetadata.set(s,o=new Map),"setter"===r&&((e=Object.create(e)).wrapped=!0),o.set(i.name,e),"accessor"===r){const{name:r}=i;return{set(i){const s=t.get.call(this);t.set.call(this,i),this.requestUpdate(r,s,e,!0,i)},init(t){return void 0!==t&&this.C(r,void 0,e,t),t}}}if("setter"===r){const{name:r}=i;return function(i){const s=this[r];t.call(this,i),this.requestUpdate(r,s,e,!0,i)}}throw Error("Unsupported decorator location: "+r)};function he(e){return(t,i)=>"object"==typeof i?pe(e,t,i):((e,t,i)=>{const r=t.hasOwnProperty(i);return t.constructor.createProperty(i,e),r?Object.getOwnPropertyDescriptor(t,i):void 0})(e,t,i)}function me(e){return he({...e,state:!0,attribute:!1})}var ue,fe;!function(e){e.language="language",e.system="system",e.comma_decimal="comma_decimal",e.decimal_comma="decimal_comma",e.space_comma="space_comma",e.none="none"}(ue||(ue={})),function(e){e.language="language",e.system="system",e.am_pm="12",e.twenty_four="24"}(fe||(fe={}));const ge=(e,t,i,r)=>{r=r||{},i=null==i?{}:i;const s=new Event(t,{bubbles:void 0===r.bubbles||r.bubbles,cancelable:Boolean(r.cancelable),composed:void 0===r.composed||r.composed});return s.detail=i,e.dispatchEvent(s),s};function _e(e){if(void 0===e||isNaN(e))return"rgba(150, 165, 185, 0.4)";const t=[{temp:10,r:0,g:200,b:255},{temp:25,r:77,g:168,b:255},{temp:40,r:255,g:165,b:0},{temp:55,r:255,g:77,b:77}];if(e<=t[0].temp)return`rgb(${t[0].r}, ${t[0].g}, ${t[0].b})`;if(e>=t[t.length-1].temp){const e=t[t.length-1];return`rgb(${e.r}, ${e.g}, ${e.b})`}for(let i=0;i<t.length-1;i++){const r=t[i],s=t[i+1];if(e>=r.temp&&e<=s.temp){const t=(e-r.temp)/(s.temp-r.temp);return`rgb(${Math.round(r.r+t*(s.r-r.r))}, ${Math.round(r.g+t*(s.g-r.g))}, ${Math.round(r.b+t*(s.b-r.b))})`}}return"#4DA8FF"}function be(e,t){if(t&&e?.states[t])return e.states[t].state}function ve(e,t){const i=be(e,t);if(void 0===i||"unavailable"===i||"unknown"===i)return;const r=parseFloat(i);return isNaN(r)?void 0:r}function we(e,t){const i=be(e,t)?.toLowerCase();return"on"===i||"true"===i||"active"===i||"1"===i||"heating"===i||"cooling"===i}function ye(e,t,i){if(t&&e?.states[t])return t;const r=Object.keys(e?.states||{});for(const e of i)if("string"==typeof e){const t=r.find(t=>t===e||t.includes(e));if(t)return t}else{const t=r.find(t=>e.test(t));if(t)return t}}const xe=a`
+function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPropertyDescriptor(t,i):r;if("object"==typeof Reflect&&"function"==typeof Reflect.decorate)a=Reflect.decorate(e,t,i,r);else for(var n=e.length-1;n>=0;n--)(s=e[n])&&(a=(o<3?s(a):o>3?s(t,i,a):s(t,i))||a);return o>3&&a&&Object.defineProperty(t,i,a),a}"function"==typeof SuppressedError&&SuppressedError;const t=globalThis,i=t.ShadowRoot&&(void 0===t.ShadyCSS||t.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,r=Symbol(),s=new WeakMap;let o=class{constructor(e,t,i){if(this._$cssResult$=!0,i!==r)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=e,this.t=t}get styleSheet(){let e=this.o;const t=this.t;if(i&&void 0===e){const i=void 0!==t&&1===t.length;i&&(e=s.get(t)),void 0===e&&((this.o=e=new CSSStyleSheet).replaceSync(this.cssText),i&&s.set(t,e))}return e}toString(){return this.cssText}};const a=(e,...t)=>{const i=1===e.length?e[0]:t.reduce((t,i,r)=>t+(e=>{if(!0===e._$cssResult$)return e.cssText;if("number"==typeof e)return e;throw Error("Value passed to 'css' function must be a 'css' function result: "+e+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(i)+e[r+1],e[0]);return new o(i,e,r)},n=i?e=>e:e=>e instanceof CSSStyleSheet?(e=>{let t="";for(const i of e.cssRules)t+=i.cssText;return(e=>new o("string"==typeof e?e:e+"",void 0,r))(t)})(e):e,{is:l,defineProperty:c,getOwnPropertyDescriptor:d,getOwnPropertyNames:p,getOwnPropertySymbols:h,getPrototypeOf:m}=Object,u=globalThis,f=u.trustedTypes,g=f?f.emptyScript:"",_=u.reactiveElementPolyfillSupport,b=(e,t)=>e,w={toAttribute(e,t){switch(t){case Boolean:e=e?g:null;break;case Object:case Array:e=null==e?e:JSON.stringify(e)}return e},fromAttribute(e,t){let i=e;switch(t){case Boolean:i=null!==e;break;case Number:i=null===e?null:Number(e);break;case Object:case Array:try{i=JSON.parse(e)}catch(e){i=null}}return i}},v=(e,t)=>!l(e,t),y={attribute:!0,type:String,converter:w,reflect:!1,useDefault:!1,hasChanged:v};Symbol.metadata??=Symbol("metadata"),u.litPropertyMetadata??=new WeakMap;let x=class extends HTMLElement{static addInitializer(e){this._$Ei(),(this.l??=[]).push(e)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(e,t=y){if(t.state&&(t.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(e)&&((t=Object.create(t)).wrapped=!0),this.elementProperties.set(e,t),!t.noAccessor){const i=Symbol(),r=this.getPropertyDescriptor(e,i,t);void 0!==r&&c(this.prototype,e,r)}}static getPropertyDescriptor(e,t,i){const{get:r,set:s}=d(this.prototype,e)??{get(){return this[t]},set(e){this[t]=e}};return{get:r,set(t){const o=r?.call(this);s?.call(this,t),this.requestUpdate(e,o,i)},configurable:!0,enumerable:!0}}static getPropertyOptions(e){return this.elementProperties.get(e)??y}static _$Ei(){if(this.hasOwnProperty(b("elementProperties")))return;const e=m(this);e.finalize(),void 0!==e.l&&(this.l=[...e.l]),this.elementProperties=new Map(e.elementProperties)}static finalize(){if(this.hasOwnProperty(b("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(b("properties"))){const e=this.properties,t=[...p(e),...h(e)];for(const i of t)this.createProperty(i,e[i])}const e=this[Symbol.metadata];if(null!==e){const t=litPropertyMetadata.get(e);if(void 0!==t)for(const[e,i]of t)this.elementProperties.set(e,i)}this._$Eh=new Map;for(const[e,t]of this.elementProperties){const i=this._$Eu(e,t);void 0!==i&&this._$Eh.set(i,e)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(e){const t=[];if(Array.isArray(e)){const i=new Set(e.flat(1/0).reverse());for(const e of i)t.unshift(n(e))}else void 0!==e&&t.push(n(e));return t}static _$Eu(e,t){const i=t.attribute;return!1===i?void 0:"string"==typeof i?i:"string"==typeof e?e.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(e=>this.enableUpdating=e),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(e=>e(this))}addController(e){(this._$EO??=new Set).add(e),void 0!==this.renderRoot&&this.isConnected&&e.hostConnected?.()}removeController(e){this._$EO?.delete(e)}_$E_(){const e=new Map,t=this.constructor.elementProperties;for(const i of t.keys())this.hasOwnProperty(i)&&(e.set(i,this[i]),delete this[i]);e.size>0&&(this._$Ep=e)}createRenderRoot(){const e=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return((e,r)=>{if(i)e.adoptedStyleSheets=r.map(e=>e instanceof CSSStyleSheet?e:e.styleSheet);else for(const i of r){const r=document.createElement("style"),s=t.litNonce;void 0!==s&&r.setAttribute("nonce",s),r.textContent=i.cssText,e.appendChild(r)}})(e,this.constructor.elementStyles),e}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(e=>e.hostConnected?.())}enableUpdating(e){}disconnectedCallback(){this._$EO?.forEach(e=>e.hostDisconnected?.())}attributeChangedCallback(e,t,i){this._$AK(e,i)}_$ET(e,t){const i=this.constructor.elementProperties.get(e),r=this.constructor._$Eu(e,i);if(void 0!==r&&!0===i.reflect){const s=(void 0!==i.converter?.toAttribute?i.converter:w).toAttribute(t,i.type);this._$Em=e,null==s?this.removeAttribute(r):this.setAttribute(r,s),this._$Em=null}}_$AK(e,t){const i=this.constructor,r=i._$Eh.get(e);if(void 0!==r&&this._$Em!==r){const e=i.getPropertyOptions(r),s="function"==typeof e.converter?{fromAttribute:e.converter}:void 0!==e.converter?.fromAttribute?e.converter:w;this._$Em=r;const o=s.fromAttribute(t,e.type);this[r]=o??this._$Ej?.get(r)??o,this._$Em=null}}requestUpdate(e,t,i,r=!1,s){if(void 0!==e){const o=this.constructor;if(!1===r&&(s=this[e]),i??=o.getPropertyOptions(e),!((i.hasChanged??v)(s,t)||i.useDefault&&i.reflect&&s===this._$Ej?.get(e)&&!this.hasAttribute(o._$Eu(e,i))))return;this.C(e,t,i)}!1===this.isUpdatePending&&(this._$ES=this._$EP())}C(e,t,{useDefault:i,reflect:r,wrapped:s},o){i&&!(this._$Ej??=new Map).has(e)&&(this._$Ej.set(e,o??t??this[e]),!0!==s||void 0!==o)||(this._$AL.has(e)||(this.hasUpdated||i||(t=void 0),this._$AL.set(e,t)),!0===r&&this._$Em!==e&&(this._$Eq??=new Set).add(e))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(e){Promise.reject(e)}const e=this.scheduleUpdate();return null!=e&&await e,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(const[e,t]of this._$Ep)this[e]=t;this._$Ep=void 0}const e=this.constructor.elementProperties;if(e.size>0)for(const[t,i]of e){const{wrapped:e}=i,r=this[t];!0!==e||this._$AL.has(t)||void 0===r||this.C(t,void 0,i,r)}}let e=!1;const t=this._$AL;try{e=this.shouldUpdate(t),e?(this.willUpdate(t),this._$EO?.forEach(e=>e.hostUpdate?.()),this.update(t)):this._$EM()}catch(t){throw e=!1,this._$EM(),t}e&&this._$AE(t)}willUpdate(e){}_$AE(e){this._$EO?.forEach(e=>e.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(e)),this.updated(e)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(e){return!0}update(e){this._$Eq&&=this._$Eq.forEach(e=>this._$ET(e,this[e])),this._$EM()}updated(e){}firstUpdated(e){}};x.elementStyles=[],x.shadowRootOptions={mode:"open"},x[b("elementProperties")]=new Map,x[b("finalized")]=new Map,_?.({ReactiveElement:x}),(u.reactiveElementVersions??=[]).push("2.1.2");const $=globalThis,k=e=>e,A=$.trustedTypes,C=A?A.createPolicy("lit-html",{createHTML:e=>e}):void 0,T="$lit$",S=`lit$${Math.random().toFixed(9).slice(2)}$`,P="?"+S,E=`<${P}>`,M=document,z=()=>M.createComment(""),I=e=>null===e||"object"!=typeof e&&"function"!=typeof e,R=Array.isArray,H="[ \t\n\f\r]",L=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,O=/-->/g,B=/>/g,F=RegExp(`>|${H}(?:([^\\s"'>=/]+)(${H}*=${H}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`,"g"),V=/'/g,U=/"/g,W=/^(?:script|style|textarea|title)$/i,D=(e=>(t,...i)=>({_$litType$:e,strings:t,values:i}))(1),N=Symbol.for("lit-noChange"),q=Symbol.for("lit-nothing"),K=new WeakMap,j=M.createTreeWalker(M,129);function G(e,t){if(!R(e)||!e.hasOwnProperty("raw"))throw Error("invalid template strings array");return void 0!==C?C.createHTML(t):t}const Q=(e,t)=>{const i=e.length-1,r=[];let s,o=2===t?"<svg>":3===t?"<math>":"",a=L;for(let t=0;t<i;t++){const i=e[t];let n,l,c=-1,d=0;for(;d<i.length&&(a.lastIndex=d,l=a.exec(i),null!==l);)d=a.lastIndex,a===L?"!--"===l[1]?a=O:void 0!==l[1]?a=B:void 0!==l[2]?(W.test(l[2])&&(s=RegExp("</"+l[2],"g")),a=F):void 0!==l[3]&&(a=F):a===F?">"===l[0]?(a=s??L,c=-1):void 0===l[1]?c=-2:(c=a.lastIndex-l[2].length,n=l[1],a=void 0===l[3]?F:'"'===l[3]?U:V):a===U||a===V?a=F:a===O||a===B?a=L:(a=F,s=void 0);const p=a===F&&e[t+1].startsWith("/>")?" ":"";o+=a===L?i+E:c>=0?(r.push(n),i.slice(0,c)+T+i.slice(c)+S+p):i+S+(-2===c?t:p)}return[G(e,o+(e[i]||"<?>")+(2===t?"</svg>":3===t?"</math>":"")),r]};class Z{constructor({strings:e,_$litType$:t},i){let r;this.parts=[];let s=0,o=0;const a=e.length-1,n=this.parts,[l,c]=Q(e,t);if(this.el=Z.createElement(l,i),j.currentNode=this.el.content,2===t||3===t){const e=this.el.content.firstChild;e.replaceWith(...e.childNodes)}for(;null!==(r=j.nextNode())&&n.length<a;){if(1===r.nodeType){if(r.hasAttributes())for(const e of r.getAttributeNames())if(e.endsWith(T)){const t=c[o++],i=r.getAttribute(e).split(S),a=/([.?@])?(.*)/.exec(t);n.push({type:1,index:s,name:a[2],strings:i,ctor:"."===a[1]?te:"?"===a[1]?ie:"@"===a[1]?re:ee}),r.removeAttribute(e)}else e.startsWith(S)&&(n.push({type:6,index:s}),r.removeAttribute(e));if(W.test(r.tagName)){const e=r.textContent.split(S),t=e.length-1;if(t>0){r.textContent=A?A.emptyScript:"";for(let i=0;i<t;i++)r.append(e[i],z()),j.nextNode(),n.push({type:2,index:++s});r.append(e[t],z())}}}else if(8===r.nodeType)if(r.data===P)n.push({type:2,index:s});else{let e=-1;for(;-1!==(e=r.data.indexOf(S,e+1));)n.push({type:7,index:s}),e+=S.length-1}s++}}static createElement(e,t){const i=M.createElement("template");return i.innerHTML=e,i}}function Y(e,t,i=e,r){if(t===N)return t;let s=void 0!==r?i._$Co?.[r]:i._$Cl;const o=I(t)?void 0:t._$litDirective$;return s?.constructor!==o&&(s?._$AO?.(!1),void 0===o?s=void 0:(s=new o(e),s._$AT(e,i,r)),void 0!==r?(i._$Co??=[])[r]=s:i._$Cl=s),void 0!==s&&(t=Y(e,s._$AS(e,t.values),s,r)),t}class J{constructor(e,t){this._$AV=[],this._$AN=void 0,this._$AD=e,this._$AM=t}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(e){const{el:{content:t},parts:i}=this._$AD,r=(e?.creationScope??M).importNode(t,!0);j.currentNode=r;let s=j.nextNode(),o=0,a=0,n=i[0];for(;void 0!==n;){if(o===n.index){let t;2===n.type?t=new X(s,s.nextSibling,this,e):1===n.type?t=new n.ctor(s,n.name,n.strings,this,e):6===n.type&&(t=new se(s,this,e)),this._$AV.push(t),n=i[++a]}o!==n?.index&&(s=j.nextNode(),o++)}return j.currentNode=M,r}p(e){let t=0;for(const i of this._$AV)void 0!==i&&(void 0!==i.strings?(i._$AI(e,i,t),t+=i.strings.length-2):i._$AI(e[t])),t++}}class X{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(e,t,i,r){this.type=2,this._$AH=q,this._$AN=void 0,this._$AA=e,this._$AB=t,this._$AM=i,this.options=r,this._$Cv=r?.isConnected??!0}get parentNode(){let e=this._$AA.parentNode;const t=this._$AM;return void 0!==t&&11===e?.nodeType&&(e=t.parentNode),e}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(e,t=this){e=Y(this,e,t),I(e)?e===q||null==e||""===e?(this._$AH!==q&&this._$AR(),this._$AH=q):e!==this._$AH&&e!==N&&this._(e):void 0!==e._$litType$?this.$(e):void 0!==e.nodeType?this.T(e):(e=>R(e)||"function"==typeof e?.[Symbol.iterator])(e)?this.k(e):this._(e)}O(e){return this._$AA.parentNode.insertBefore(e,this._$AB)}T(e){this._$AH!==e&&(this._$AR(),this._$AH=this.O(e))}_(e){this._$AH!==q&&I(this._$AH)?this._$AA.nextSibling.data=e:this.T(M.createTextNode(e)),this._$AH=e}$(e){const{values:t,_$litType$:i}=e,r="number"==typeof i?this._$AC(e):(void 0===i.el&&(i.el=Z.createElement(G(i.h,i.h[0]),this.options)),i);if(this._$AH?._$AD===r)this._$AH.p(t);else{const e=new J(r,this),i=e.u(this.options);e.p(t),this.T(i),this._$AH=e}}_$AC(e){let t=K.get(e.strings);return void 0===t&&K.set(e.strings,t=new Z(e)),t}k(e){R(this._$AH)||(this._$AH=[],this._$AR());const t=this._$AH;let i,r=0;for(const s of e)r===t.length?t.push(i=new X(this.O(z()),this.O(z()),this,this.options)):i=t[r],i._$AI(s),r++;r<t.length&&(this._$AR(i&&i._$AB.nextSibling,r),t.length=r)}_$AR(e=this._$AA.nextSibling,t){for(this._$AP?.(!1,!0,t);e!==this._$AB;){const t=k(e).nextSibling;k(e).remove(),e=t}}setConnected(e){void 0===this._$AM&&(this._$Cv=e,this._$AP?.(e))}}class ee{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(e,t,i,r,s){this.type=1,this._$AH=q,this._$AN=void 0,this.element=e,this.name=t,this._$AM=r,this.options=s,i.length>2||""!==i[0]||""!==i[1]?(this._$AH=Array(i.length-1).fill(new String),this.strings=i):this._$AH=q}_$AI(e,t=this,i,r){const s=this.strings;let o=!1;if(void 0===s)e=Y(this,e,t,0),o=!I(e)||e!==this._$AH&&e!==N,o&&(this._$AH=e);else{const r=e;let a,n;for(e=s[0],a=0;a<s.length-1;a++)n=Y(this,r[i+a],t,a),n===N&&(n=this._$AH[a]),o||=!I(n)||n!==this._$AH[a],n===q?e=q:e!==q&&(e+=(n??"")+s[a+1]),this._$AH[a]=n}o&&!r&&this.j(e)}j(e){e===q?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,e??"")}}class te extends ee{constructor(){super(...arguments),this.type=3}j(e){this.element[this.name]=e===q?void 0:e}}class ie extends ee{constructor(){super(...arguments),this.type=4}j(e){this.element.toggleAttribute(this.name,!!e&&e!==q)}}class re extends ee{constructor(e,t,i,r,s){super(e,t,i,r,s),this.type=5}_$AI(e,t=this){if((e=Y(this,e,t,0)??q)===N)return;const i=this._$AH,r=e===q&&i!==q||e.capture!==i.capture||e.once!==i.once||e.passive!==i.passive,s=e!==q&&(i===q||r);r&&this.element.removeEventListener(this.name,this,i),s&&this.element.addEventListener(this.name,this,e),this._$AH=e}handleEvent(e){"function"==typeof this._$AH?this._$AH.call(this.options?.host??this.element,e):this._$AH.handleEvent(e)}}class se{constructor(e,t,i){this.element=e,this.type=6,this._$AN=void 0,this._$AM=t,this.options=i}get _$AU(){return this._$AM._$AU}_$AI(e){Y(this,e)}}const oe=$.litHtmlPolyfillSupport;oe?.(Z,X),($.litHtmlVersions??=[]).push("3.3.3");const ae=globalThis;class ne extends x{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){const e=super.createRenderRoot();return this.renderOptions.renderBefore??=e.firstChild,e}update(e){const t=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(e),this._$Do=((e,t,i)=>{const r=i?.renderBefore??t;let s=r._$litPart$;if(void 0===s){const e=i?.renderBefore??null;r._$litPart$=s=new X(t.insertBefore(z(),e),e,void 0,i??{})}return s._$AI(e),s})(t,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return N}}ne._$litElement$=!0,ne.finalized=!0,ae.litElementHydrateSupport?.({LitElement:ne});const le=ae.litElementPolyfillSupport;le?.({LitElement:ne}),(ae.litElementVersions??=[]).push("4.2.2");const ce=e=>(t,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(e,t)}):customElements.define(e,t)},de={attribute:!0,type:String,converter:w,reflect:!1,hasChanged:v},pe=(e=de,t,i)=>{const{kind:r,metadata:s}=i;let o=globalThis.litPropertyMetadata.get(s);if(void 0===o&&globalThis.litPropertyMetadata.set(s,o=new Map),"setter"===r&&((e=Object.create(e)).wrapped=!0),o.set(i.name,e),"accessor"===r){const{name:r}=i;return{set(i){const s=t.get.call(this);t.set.call(this,i),this.requestUpdate(r,s,e,!0,i)},init(t){return void 0!==t&&this.C(r,void 0,e,t),t}}}if("setter"===r){const{name:r}=i;return function(i){const s=this[r];t.call(this,i),this.requestUpdate(r,s,e,!0,i)}}throw Error("Unsupported decorator location: "+r)};function he(e){return(t,i)=>"object"==typeof i?pe(e,t,i):((e,t,i)=>{const r=t.hasOwnProperty(i);return t.constructor.createProperty(i,e),r?Object.getOwnPropertyDescriptor(t,i):void 0})(e,t,i)}function me(e){return he({...e,state:!0,attribute:!1})}var ue,fe;!function(e){e.language="language",e.system="system",e.comma_decimal="comma_decimal",e.decimal_comma="decimal_comma",e.space_comma="space_comma",e.none="none"}(ue||(ue={})),function(e){e.language="language",e.system="system",e.am_pm="12",e.twenty_four="24"}(fe||(fe={}));const ge=(e,t,i,r)=>{r=r||{},i=null==i?{}:i;const s=new Event(t,{bubbles:void 0===r.bubbles||r.bubbles,cancelable:Boolean(r.cancelable),composed:void 0===r.composed||r.composed});return s.detail=i,e.dispatchEvent(s),s};function _e(e){if(void 0===e||isNaN(e))return"rgba(150, 165, 185, 0.4)";const t=[{temp:10,r:0,g:200,b:255},{temp:25,r:77,g:168,b:255},{temp:40,r:255,g:165,b:0},{temp:55,r:255,g:77,b:77}];if(e<=t[0].temp)return`rgb(${t[0].r}, ${t[0].g}, ${t[0].b})`;if(e>=t[t.length-1].temp){const e=t[t.length-1];return`rgb(${e.r}, ${e.g}, ${e.b})`}for(let i=0;i<t.length-1;i++){const r=t[i],s=t[i+1];if(e>=r.temp&&e<=s.temp){const t=(e-r.temp)/(s.temp-r.temp);return`rgb(${Math.round(r.r+t*(s.r-r.r))}, ${Math.round(r.g+t*(s.g-r.g))}, ${Math.round(r.b+t*(s.b-r.b))})`}}return"#4DA8FF"}function be(e,t){if(t&&e?.states[t])return e.states[t].state}function we(e,t){const i=be(e,t);if(void 0===i||"unavailable"===i||"unknown"===i)return;const r=parseFloat(i);return isNaN(r)?void 0:r}function ve(e,t){const i=be(e,t)?.toLowerCase();return"on"===i||"true"===i||"active"===i||"1"===i||"heating"===i||"cooling"===i}function ye(e,t,i){if(t&&e?.states[t])return t;const r=Object.keys(e?.states||{});for(const e of i)if("string"==typeof e){const t=r.find(t=>t===e||t.includes(e));if(t)return t}else{const t=r.find(t=>e.test(t));if(t)return t}}const xe=a`
   :host {
     --idm-primary: #0084ff;
     --idm-accent-warm: #ffa500;
@@ -644,11 +644,11 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
       grid-template-columns: repeat(2, 1fr);
     }
   }
-`;var $e={title:"IDM Wärmepumpe",status:"Status",heating:"Heizen",cooling:"Kühlen",dhw:"Warmwasser",idle:"Bereit",off:"Aus",defrost:"Abtauen",auto:"Automatik",manual:"Manuell",eco:"Eco",standby:"Standby",active:"Aktiv",inactive:"Inaktiv",not_available:"N/V",cop:"COP",power:"Leistung",thermal:"Thermisch",electrical:"Elektrisch",outdoor:"Außen",flow:"Vorlauf",return:"Rücklauf",target:"Soll",room:"Raum"},ke={system:"Hydraulik",compact:"Kompakt",expert:"Diagnose"},Ae={heat_pump:"Wärmepumpe",heat_source:"Wärmequelle",dhw_tank:"Warmwasserspeicher",heating_circuits:"Heizkreise",zones:"Einzelraumregelung",energy:"Energie & PV",diagnostics:"Experten-Telemetrie"},Ce={compressor:"Verdichter",source_pump:"Quellenpumpe M15",charge_pump:"Ladepumpe M73",circulation_pump:"Zirkulation M64",heating_rod:"E-Heizstab",pv_surplus:"PV-Überschuss",battery:"Batterie",tank_top:"Speicher Oben",tank_bottom:"Speicher Unten",air_intake:"Zuluft / Quelle"},Te={today_heat:"Wärme Heute",heating_hours:"Heizanteil",cooling_hours:"Kühlanteil",dhw_hours:"WW-Anteil",defrost_hours:"Abtauanteil",frequency:"Frequenz",high_pressure:"Hochdruck",low_pressure:"Niederdruck"},Se={general:"Allgemein",entities:"Manuelle Entitäten",view_mode:"Standard-Ansicht",theme_mode:"Theme",show_rooms:"Räume anzeigen",show_pv:"PV / Solar anzeigen",show_battery:"Batterie anzeigen",show_animation:"Partikel-Animationen aktivieren",show_energy_bar:"Energie-Leiste anzeigen",flow_speed:"Animationsgeschwindigkeit"},Pe={common:$e,views:ke,sections:Ae,components:Ce,metrics:Te,editor:Se},Me={title:"IDM Heat Pump",status:"Status",heating:"Heating",cooling:"Cooling",dhw:"Hot Water",idle:"Ready",off:"Off",defrost:"Defrost",auto:"Auto",manual:"Manual",eco:"Eco",standby:"Standby",active:"Active",inactive:"Inactive",not_available:"N/A",cop:"COP",power:"Power",thermal:"Thermal",electrical:"Electrical",outdoor:"Outdoor",flow:"Supply",return:"Return",target:"Target",room:"Room"},Ee={system:"Hydraulics",compact:"Compact",expert:"Diagnostics"},ze={heat_pump:"Heat Pump",heat_source:"Heat Source",dhw_tank:"Hot Water Tank",heating_circuits:"Heating Circuits",zones:"Zone Modules & Rooms",energy:"Energy & Solar",diagnostics:"Expert Diagnostics"},Ie={compressor:"Compressor",source_pump:"Source Pump M15",charge_pump:"Charge Pump M73",circulation_pump:"Circulation M64",heating_rod:"Immersion Heater",pv_surplus:"PV Surplus",battery:"Battery",tank_top:"Tank Top",tank_bottom:"Tank Bottom",air_intake:"Air Intake / Source"},Re={today_heat:"Heat Today",heating_hours:"Heating Ratio",cooling_hours:"Cooling Ratio",dhw_hours:"DHW Ratio",defrost_hours:"Defrost Ratio",frequency:"Frequency",high_pressure:"High Pressure",low_pressure:"Low Pressure"},He={general:"General",entities:"Manual Entities",view_mode:"Default View",theme_mode:"Theme",show_rooms:"Show Rooms",show_pv:"Show PV / Solar",show_battery:"Show Battery",show_animation:"Enable Flow Animations",show_energy_bar:"Show Energy Bar",flow_speed:"Animation Speed"},Oe={common:Me,views:Ee,sections:ze,components:Ie,metrics:Re,editor:He};const Le={de:Object.freeze({__proto__:null,common:$e,components:Ce,default:Pe,editor:Se,metrics:Te,sections:Ae,views:ke}),en:Object.freeze({__proto__:null,common:Me,components:Ie,default:Oe,editor:He,metrics:Re,sections:ze,views:Ee})};function Fe(e,t="",i="",r){const s=localStorage.getItem("selectedLanguage")||"de";let o;try{o=e.split(".").reduce((e,t)=>e[t],Le[s])}catch(e){o=void 0}if(void 0===o)try{o=e.split(".").reduce((e,t)=>e[t],Le.de)}catch(e){o=void 0}if(void 0===o)try{o=e.split(".").reduce((e,t)=>e[t],Le.en)}catch(e){o=void 0}return void 0===o?e:(""!==t&&""!==i&&(o=o.replace(t,i)),o)}let Ve=class extends ne{setConfig(e){this._config=e}render(){if(!this.hass||!this._config)return D``;const e=[{id:"system",label:Fe("views.system")},{id:"compact",label:Fe("views.compact")},{id:"expert",label:Fe("views.expert")}],t=this._config.entities||{};return D`
+`;var $e={title:"IDM Wärmepumpe",status:"Status",heating:"Heizen",cooling:"Kühlen",dhw:"Warmwasser",idle:"Bereit",off:"Aus",defrost:"Abtauen",auto:"Automatik",manual:"Manuell",eco:"Eco",standby:"Standby",active:"Aktiv",inactive:"Inaktiv",not_available:"N/V",cop:"COP",power:"Leistung",thermal:"Thermisch",electrical:"Elektrisch",outdoor:"Außen",flow:"Vorlauf",return:"Rücklauf",target:"Soll",room:"Raum"},ke={system:"Hydraulik",compact:"Kompakt",expert:"Diagnose"},Ae={heat_pump:"Wärmepumpe",heat_source:"Wärmequelle",dhw_tank:"Warmwasserspeicher",heating_circuits:"Heizkreise",zones:"Einzelraumregelung",energy:"Energie & PV",diagnostics:"Experten-Telemetrie"},Ce={compressor:"Verdichter",source_pump:"Quellenpumpe M15",charge_pump:"Ladepumpe M73",circulation_pump:"Zirkulation M64",heating_rod:"E-Heizstab",pv_surplus:"PV-Überschuss",battery:"Batterie",tank_top:"Speicher Oben",tank_bottom:"Speicher Unten",air_intake:"Zuluft / Quelle"},Te={today_heat:"Wärme Heute",heating_hours:"Heizanteil",cooling_hours:"Kühlanteil",dhw_hours:"WW-Anteil",defrost_hours:"Abtauanteil",frequency:"Frequenz",high_pressure:"Hochdruck",low_pressure:"Niederdruck"},Se={general:"Allgemein",entities:"Manuelle Entitäten",view_mode:"Standard-Ansicht",theme_mode:"Theme",show_rooms:"Räume anzeigen",show_pv:"PV / Solar anzeigen",show_battery:"Batterie anzeigen",show_animation:"Partikel-Animationen aktivieren",show_energy_bar:"Energie-Leiste anzeigen",flow_speed:"Animationsgeschwindigkeit"},Pe={common:$e,views:ke,sections:Ae,components:Ce,metrics:Te,editor:Se},Ee={title:"IDM Heat Pump",status:"Status",heating:"Heating",cooling:"Cooling",dhw:"Hot Water",idle:"Ready",off:"Off",defrost:"Defrost",auto:"Auto",manual:"Manual",eco:"Eco",standby:"Standby",active:"Active",inactive:"Inactive",not_available:"N/A",cop:"COP",power:"Power",thermal:"Thermal",electrical:"Electrical",outdoor:"Outdoor",flow:"Supply",return:"Return",target:"Target",room:"Room"},Me={system:"Hydraulics",compact:"Compact",expert:"Diagnostics"},ze={heat_pump:"Heat Pump",heat_source:"Heat Source",dhw_tank:"Hot Water Tank",heating_circuits:"Heating Circuits",zones:"Zone Modules & Rooms",energy:"Energy & Solar",diagnostics:"Expert Diagnostics"},Ie={compressor:"Compressor",source_pump:"Source Pump M15",charge_pump:"Charge Pump M73",circulation_pump:"Circulation M64",heating_rod:"Immersion Heater",pv_surplus:"PV Surplus",battery:"Battery",tank_top:"Tank Top",tank_bottom:"Tank Bottom",air_intake:"Air Intake / Source"},Re={today_heat:"Heat Today",heating_hours:"Heating Ratio",cooling_hours:"Cooling Ratio",dhw_hours:"DHW Ratio",defrost_hours:"Defrost Ratio",frequency:"Frequency",high_pressure:"High Pressure",low_pressure:"Low Pressure"},He={general:"General",entities:"Manual Entities",view_mode:"Default View",theme_mode:"Theme",show_rooms:"Show Rooms",show_pv:"Show PV / Solar",show_battery:"Show Battery",show_animation:"Enable Flow Animations",show_energy_bar:"Show Energy Bar",flow_speed:"Animation Speed"},Le={common:Ee,views:Me,sections:ze,components:Ie,metrics:Re,editor:He};const Oe={de:Object.freeze({__proto__:null,common:$e,components:Ce,default:Pe,editor:Se,metrics:Te,sections:Ae,views:ke}),en:Object.freeze({__proto__:null,common:Ee,components:Ie,default:Le,editor:He,metrics:Re,sections:ze,views:Me})};function Be(e,t="",i="",r){const s=localStorage.getItem("selectedLanguage")||"de";let o;try{o=e.split(".").reduce((e,t)=>e[t],Oe[s])}catch(e){o=void 0}if(void 0===o)try{o=e.split(".").reduce((e,t)=>e[t],Oe.de)}catch(e){o=void 0}if(void 0===o)try{o=e.split(".").reduce((e,t)=>e[t],Oe.en)}catch(e){o=void 0}return void 0===o?e:(""!==t&&""!==i&&(o=o.replace(t,i)),o)}let Fe=class extends ne{setConfig(e){this._config=e}render(){if(!this.hass||!this._config)return D``;const e=[{id:"system",label:Be("views.system")},{id:"compact",label:Be("views.compact")},{id:"expert",label:Be("views.expert")}],t=this._config.entities||{};return D`
       <div class="editor-container">
         <!-- Title -->
         <div class="editor-row">
-          <label class="editor-label">${Fe("common.title")}</label>
+          <label class="editor-label">${Be("common.title")}</label>
           <input
             type="text"
             class="editor-input"
@@ -661,7 +661,7 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
 
         <!-- Default View -->
         <div class="editor-row">
-          <label class="editor-label">${Fe("editor.view_mode")}</label>
+          <label class="editor-label">${Be("editor.view_mode")}</label>
           <select
             class="editor-select"
             .value="${this._config.view||"system"}"
@@ -682,7 +682,7 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
               .configValue="${"show_rooms"}"
               @change="${this._checkboxChanged}"
             />
-            ${Fe("editor.show_rooms")}
+            ${Be("editor.show_rooms")}
           </label>
 
           <label class="editor-checkbox-label">
@@ -692,7 +692,7 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
               .configValue="${"show_animation"}"
               @change="${this._checkboxChanged}"
             />
-            ${Fe("editor.show_animation")}
+            ${Be("editor.show_animation")}
           </label>
 
           <label class="editor-checkbox-label">
@@ -702,7 +702,7 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
               .configValue="${"show_pv"}"
               @change="${this._checkboxChanged}"
             />
-            ${Fe("editor.show_pv")}
+            ${Be("editor.show_pv")}
           </label>
 
           <label class="editor-checkbox-label">
@@ -712,7 +712,7 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
               .configValue="${"show_battery"}"
               @change="${this._checkboxChanged}"
             />
-            ${Fe("editor.show_battery")}
+            ${Be("editor.show_battery")}
           </label>
 
           <label class="editor-checkbox-label">
@@ -722,7 +722,7 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
               .configValue="${"show_energy_bar"}"
               @change="${this._checkboxChanged}"
             />
-            ${Fe("editor.show_energy_bar")}
+            ${Be("editor.show_energy_bar")}
           </label>
         </div>
 
@@ -789,6 +789,18 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
             .entityKey="${"dhw_temp_bottom"}"
             @input="${this._entityChanged}"
             placeholder="sensor.warmwasser_warmwasser_unten"
+          />
+        </div>
+
+        <div class="editor-row">
+          <label class="editor-label">Einmalige WW-Anforderung (1x Boost)</label>
+          <input
+            type="text"
+            class="editor-input"
+            .value="${t.dhw_boost||""}"
+            .entityKey="${"dhw_boost"}"
+            @input="${this._entityChanged}"
+            placeholder="switch.idm_warmepumpe_xero_einmalige_ww_anforderung"
           />
         </div>
 
@@ -928,7 +940,7 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
       font-size: 0.85rem;
       cursor: pointer;
     }
-  `}};e([he({attribute:!1})],Ve.prototype,"hass",void 0),e([me()],Ve.prototype,"_config",void 0),Ve=e([ce("idm-heatpump-card-editor")],Ve),window.customCards=window.customCards||[],window.customCards.push({type:"idm-heatpump-card",name:"IDM Heat Pump Card",description:"A modern, premium SCADA hydraulic dashboard and energy monitor for IDM heat pumps",preview:!0,documentationURL:"https://github.com/Eidolf/er-ha-dashboard-idm-card"}),console.info("%c IDM-HEATPUMP-CARD %c v1.0.0-pre6 ","color: white; background: #0084ff; font-weight: 700; border-radius: 4px 0 0 4px; padding: 2px 6px;","color: #0084ff; background: rgba(0, 132, 255, 0.15); font-weight: 700; border-radius: 0 4px 4px 0; padding: 2px 6px;");let Be=class extends ne{constructor(){super(...arguments),this._activeView="system"}static async getConfigElement(){return document.createElement("idm-heatpump-card-editor")}static getStubConfig(){return{type:"custom:idm-heatpump-card",device:"auto",view:"system",show_rooms:!0,show_pv:!0,show_battery:!0,show_animation:!0,show_energy_bar:!0}}setConfig(e){if(!e)throw new Error("Invalid configuration");this._config={show_rooms:!0,show_pv:!0,show_battery:!0,show_animation:!0,show_header:!0,show_energy_bar:!0,view:"system",...e},this._config.view&&(this._activeView=this._config.view)}getCardSize(){return"compact"===this._activeView?3:7}render(){if(!this.hass||!this._config)return D``;const e=function(e,t){const i=t.entities||{},r=ye(e,i.flow_temp,[/sensor\.(idm_)?warmepumpe.*vorlauf/i,/sensor\.idm_.*flow_temp/i,"sensor.idm_warmepumpe_xero_warmepumpe_vorlauf"]),s=ye(e,i.return_temp,[/sensor\.(idm_)?warmepumpe.*rucklauf/i,/sensor\.idm_.*return_temp/i,"sensor.idm_warmepumpe_xero_warmepumpe_rucklauf"]),o=ye(e,i.thermal_power,[/sensor\.(idm_)?.*thermische_momentanleistung/i,/sensor\.(idm_)?.*thermal_power/i,/sensor\.(idm_)?.*momentanleistung/i,"sensor.idm_warmepumpe_xero_thermische_momentanleistung"]),a=ye(e,i.cop_current,[/sensor\.(idm_)?.*(jahresarbeitszahl_)?cop(_momentan)?/i,/sensor\.(idm_)?.*cop/i,"sensor.idm_warmepumpe_xero_jahresarbeitszahl_cop_momentan"]),n=ye(e,i.compressor,[/binary_sensor\.(idm_)?.*verdichter(_1)?/i,/sensor\.(idm_)?.*verdichter(_1)?/i,/binary_sensor\.(idm_)?.*compressor/i,"binary_sensor.idm_warmepumpe_xero_verdichter_1"]),l=ye(e,i.outdoor_temp,[/sensor\.(idm_)?.*aussentemperatur/i,/sensor\.(idm_)?.*outdoor_temp/i,"sensor.idm_warmepumpe_xero_aussentemperatur"]),c=ye(e,i.heat_request,[/binary_sensor\.(idm_)?.*heizanforderung/i,/sensor\.(idm_)?.*heizanforderung/i,"sensor.idm_warmepumpe_xero_heizanforderung"]),d=ye(e,i.cool_request,[/binary_sensor\.(idm_)?.*kuhlanforderung/i,/sensor\.(idm_)?.*kuhlanforderung/i,"sensor.idm_warmepumpe_xero_kuhlanforderung"]),p=ye(e,i.operating_mode,["select.idm_warmepumpe_xero_systembetriebsart",/select\.(idm_)?.*(system)?betriebsart/i,/select\.(idm_)?.*betriebsart/i,/sensor\.(idm_)?.*(system)?betriebsart(_wp)?/i,/sensor\.(idm_)?.*betriebsart(_wp)?/i,"sensor.idm_warmepumpe_xero_betriebsart_wp"]),h=ye(e,i.dhw_temp_top,[/sensor\.(warmwasser_)?warmwasser_oben/i,/sensor\.idm_.*dhw_temp_top/i,"sensor.warmwasser_warmwasser_oben"]),m=ye(e,i.dhw_temp_bottom,[/sensor\.(warmwasser_)?warmwasser_unten/i,/sensor\.idm_.*dhw_temp_bottom/i,"sensor.warmwasser_warmwasser_unten"]),u=ye(e,i.dhw_target_temp,[/sensor\.(warmwasser_)?warmwasser_sollwert/i,/water_heater\..*/i,"sensor.warmwasser_warmwasser_sollwert"]),f=ye(e,i.dhw_request,[/binary_sensor\.(warmwasser_)?warmwasseranforderung/i,/sensor\.(warmwasser_)?warmwasseranforderung/i,"binary_sensor.warmwasser_warmwasseranforderung"]),g=ye(e,i.dhw_mode,[/sensor\.(warmwasser_)?betriebsart(_ww)?/i,/water_heater\.warmwasser.*/i]),_=ye(e,i.hk_a_flow_temp,[/sensor\.heizkreis_a_vorlauftemperatur(_hk_a)?/i,/sensor\.heizkreis_1_vorlauftemperatur/i,/sensor\.idm_.*hk_a_flow/i,"sensor.heizkreis_a_vorlauftemperatur_hk_a"]),b=ye(e,i.hk_a_target_flow,[/sensor\.heizkreis_a_sollvorlauf(temperatur)?(_hk_a)?/i,/sensor\.heizkreis_1_sollvorlauf/i,"sensor.heizkreis_a_sollvorlauftemperatur_hk_a"]),v=ye(e,i.hk_a_room_temp,[/sensor\.heizkreis_a_raumtemperatur(_hk_a)?/i,/sensor\.heizkreis_1_raumtemperatur/i,"sensor.heizkreis_a_raumtemperatur_hk_a"]),w=ye(e,i.hk_a_mode,[/sensor\.heizkreis_a_betriebsart/i,/climate\.heizkreis_a/i]),y=ye(e,i.hk_b_flow_temp,[/sensor\.heizkreis_b_vorlauftemperatur(_hk_b)?/i,/sensor\.heizkreis_2_vorlauftemperatur/i]),x=ye(e,i.pump_source_m15,[/sensor\.(idm_)?.*warmequellenpumpe(_m15)?/i,/binary_sensor\.(idm_)?.*warmequellenpumpe(_m15)?/i,"sensor.idm_warmepumpe_xero_warmequellenpumpe_m15"]),$=ye(e,i.pump_charge_m73,[/sensor\.(idm_)?.*ladepumpe(_m73)?/i,/binary_sensor\.(idm_)?.*ladepumpe(_m73)?/i,"sensor.idm_warmepumpe_xero_ladepumpe_m73"]),k=ye(e,i.pump_circulation_m64,[/sensor\.(idm_)?.*zirkulationspumpe(_m64)?/i,/binary_sensor\.(idm_)?.*zirkulationspumpe(_m64)?/i,"sensor.idm_warmepumpe_xero_zirkulationspumpe_m64"]),A=ye(e,i.electrical_power,[/sensor\.(idm_)?.*elektrische_leistungsaufnahme(_warmepumpe)?/i,/sensor\.(idm_)?.*leistungsaufnahme(_warmepumpe)?/i,/sensor\.(idm_)?.*elektrische_leistung/i,/sensor\.(idm_)?.*elektrische_momentanleistung/i,/sensor\.(idm_)?.*aufnahmeleistung/i,/sensor\.(idm_)?.*electrical_power/i,/sensor\.(idm_)?.*power_input/i,"sensor.idm_warmepumpe_xero_elektrische_leistungsaufnahme_warmepumpe","sensor.idm_warmepumpe_xero_elektrische_momentanleistung","sensor.idm_warmepumpe_xero_aufnahmeleistung"]),C=ye(e,i.pv_production,["sensor.idm_warmepumpe_xero_pv_produktion",/sensor\.(idm_)?.*pv_produktion/i,/sensor\.(idm_)?.*pv_erzeugung/i,/sensor\.(idm_)?.*pv_leistung/i,/sensor\.pv_power/i,/sensor\.solar_power/i,"sensor.idm_warmepumpe_xero_pv_leistung","sensor.pv_leistung"]),T=ye(e,i.electric_heater_power,[/sensor\.(zusatzwarmeerzeuger_)?e_heizstab_leistung/i,/sensor\.(idm_)?.*electric_heater/i,"sensor.zusatzwarmeerzeuger_e_heizstab_leistung"]),S=ye(e,i.pv_surplus,[/sensor\.(idm_)?.*pv_uberschuss/i,/sensor\.pv_surplus/i,"sensor.idm_warmepumpe_xero_pv_uberschuss"]),P=ye(e,i.battery_soc,[/sensor\.(idm_)?.*batterie_soc/i,/sensor\.battery_soc/i,"sensor.idm_warmepumpe_xero_batterie_soc"]),M=ye(e,i.heat_produced_today,[/sensor\.(idm_)?.*warmemenge(_gesamt|_heute)?/i,/sensor\.(idm_)?.*heat_energy/i]),E=ye(e,i.heating_percentage,[/sensor\.(idm_)?.*heizen_prozent/i,/sensor\.(idm_)?.*betriebsstunden_heizen/i]),z=ye(e,i.cooling_percentage,[/sensor\.(idm_)?.*kuhlen_prozent/i,/sensor\.(idm_)?.*betriebsstunden_kuhlen/i]),I=ye(e,i.dhw_percentage,[/sensor\.(idm_)?.*warmwasser_prozent/i,/sensor\.(idm_)?.*betriebsstunden_warmwasser/i]),R=ye(e,i.defrost_percentage,[/sensor\.(idm_)?.*abtauen_prozent/i,/sensor\.(idm_)?.*betriebsstunden_abtauen/i]),H=ve(e,r),O=ve(e,s),L=ve(e,l),F=ve(e,a),V=ve(e,o),B=ve(e,A),U=void 0!==B?B:void 0!==V&&void 0!==F&&F>0?parseFloat((V/F).toFixed(2)):void 0,W=ve(e,C),D=we(e,n)||void 0!==V&&V>.5,N=we(e,c),q=we(e,d),K=ve(e,h),j=ve(e,m),G=ve(e,u),Q=we(e,f),Z=be(e,x),Y=we(e,x)||parseFloat(Z||"0")>0,J=be(e,$),X=we(e,$)||parseFloat(J||"0")>0,ee=be(e,k),te=we(e,k)||parseFloat(ee||"0")>0,ie=ve(e,T),re=void 0!==ie&&ie>0,se=ve(e,S),oe=ve(e,P),ae=[],ne=t.room_entities&&t.room_entities.length>0?t.room_entities:Object.keys(e?.states||{}).filter(e=>e.startsWith("climate.zonenmodul_")||e.startsWith("climate.idm_zone_")||e.startsWith("sensor.zonenmodul_raum_")),le=new Set;for(const t of ne){const i=e?.states[t];if(!i)continue;let r=i.attributes.friendly_name||t.replace(/^(climate|sensor)\./,"").replace(/_/g," ");if(r=r.replace(/Zonenmodul\s*/i,"").replace(/Klimagerät\s*/i,"").trim(),le.has(r))continue;le.add(r);const s=i.attributes.current_temperature??ve(e,t),o=i.attributes.temperature;let a=i.attributes.current_humidity;if(void 0===a){const i=t.replace(/^(climate|sensor)\./,""),s=Object.keys(e?.states||{}).find(e=>(e.includes(i)||e.includes(r.toLowerCase().replace(/\s+/g,"_")))&&(e.includes("feuchtigkeit")||e.includes("humidity")||e.includes("feuchte")));s&&(a=ve(e,s))}const n=i.attributes.hvac_action||i.state;let l="idle",c="grey";"heating"===n||void 0!==s&&void 0!==o&&s<o&&N?(l="heating",c="orange"):"cooling"===n||void 0!==s&&void 0!==o&&s>o&&q?(l="cooling",c="blue"):"off"===i.state&&(l="off",c="grey"),ae.push({entity_id:t,name:r,current_temp:s,target_temp:o,humidity:a,hvac_mode:i.state,action:l,status_color:c})}let ce="generic";return r?.includes("xero")||Object.keys(e?.states||{}).some(e=>e.includes("idm_warmepumpe_xero"))?ce="xerolux":Object.keys(e?.states||{}).some(e=>e.includes("idm_heatpump"))?ce="kodebach":t.entities&&Object.keys(t.entities).length>0&&(ce="manual"),{outdoorTemp:L,flowTemp:H,returnTemp:O,flowTempColor:_e(H),returnTempColor:_e(O),copCurrent:F,thermalPower:V,electricalPower:U,compressorActive:D,heatRequest:N,coolRequest:q,operatingMode:be(e,p)||(N?"heating":q?"cooling":"idle"),dhwTempTop:K,dhwTempBottom:j,dhwTargetTemp:G,dhwRequest:Q,dhwMode:be(e,g)||"auto",dhwColorTop:_e(K),dhwColorBottom:_e(j),hkA:{name:"HK A",flowTemp:ve(e,_)??H,targetFlow:ve(e,b),roomTemp:ve(e,v),mode:be(e,w)||"auto",active:!0,flowColor:_e(ve(e,_)??H)},hkB:y?{name:"HK B",flowTemp:ve(e,y),mode:"auto",active:!0,flowColor:_e(ve(e,y))}:void 0,pumpSourceM15:{active:Y,value:Z},pumpChargeM73:{active:X,value:J},pumpCirculationM64:{active:te,value:ee},electricHeaterPower:ie,electricHeaterActive:re,pvSurplus:se,pvProduction:W,batterySoc:oe,heatProducedToday:ve(e,M),heatingPercentage:ve(e,E),coolingPercentage:ve(e,z),dhwPercentage:ve(e,I),defrostPercentage:ve(e,R),inverterFrequency:ve(e,ye(e,i.inverter_frequency,[/inverter_frequenz/i,/inverter_frequency/i])),highPressure:ve(e,ye(e,i.high_pressure,[/hochdruck/i,/high_pressure/i])),lowPressure:ve(e,ye(e,i.low_pressure,[/niederdruck/i,/low_pressure/i])),evaporatorTemp:ve(e,ye(e,i.evaporator_temp,[/verdampfer/i,/evaporator/i])),condenserTemp:ve(e,ye(e,i.condenser_temp,[/verflussiger/i,/condenser/i])),hasErrors:!1,rooms:ae,detectedIntegration:ce,entityIds:{outdoorTemp:l,flowTemp:r,returnTemp:s,copCurrent:a,thermalPower:o,electricalPower:A,compressor:n,heatRequest:c,coolRequest:d,operatingMode:p,dhwTempTop:h,dhwTempBottom:m,dhwTargetTemp:u,dhwRequest:f,dhwMode:g,hkAFlow:_,hkATargetFlow:b,hkARoomTemp:v,hkAMode:w,pumpSourceM15:x,pumpChargeM73:$,pumpCirculationM64:k,electricHeater:T,pvSurplus:S,pvProduction:C,batterySoc:P,heatProducedToday:M,heatingPercentage:E,coolingPercentage:z,dhwPercentage:I,defrostPercentage:R}}}(this.hass,this._config);let t="idle",i=Fe("common.idle");return e.dhwRequest?(t="dhw",i=Fe("common.dhw")):e.heatRequest||e.compressorActive&&("heating"===e.operatingMode||"heizen"===e.operatingMode)?(t="heating",i=Fe("common.heating")):(e.coolRequest||e.compressorActive&&("cooling"===e.operatingMode||"kuhlen"===e.operatingMode))&&(t="cooling",i=Fe("common.cooling")),D`
+  `}};e([he({attribute:!1})],Fe.prototype,"hass",void 0),e([me()],Fe.prototype,"_config",void 0),Fe=e([ce("idm-heatpump-card-editor")],Fe),window.customCards=window.customCards||[],window.customCards.push({type:"idm-heatpump-card",name:"IDM Heat Pump Card",description:"A modern, premium SCADA hydraulic dashboard and energy monitor for IDM heat pumps",preview:!0,documentationURL:"https://github.com/Eidolf/er-ha-dashboard-idm-card"}),console.info("%c IDM-HEATPUMP-CARD %c v1.0.0-pre7 ","color: white; background: #0084ff; font-weight: 700; border-radius: 4px 0 0 4px; padding: 2px 6px;","color: #0084ff; background: rgba(0, 132, 255, 0.15); font-weight: 700; border-radius: 0 4px 4px 0; padding: 2px 6px;");let Ve=class extends ne{constructor(){super(...arguments),this._activeView="system"}static async getConfigElement(){return document.createElement("idm-heatpump-card-editor")}static getStubConfig(){return{type:"custom:idm-heatpump-card",device:"auto",view:"system",show_rooms:!0,show_pv:!0,show_battery:!0,show_animation:!0,show_energy_bar:!0}}setConfig(e){if(!e)throw new Error("Invalid configuration");this._config={show_rooms:!0,show_pv:!0,show_battery:!0,show_animation:!0,show_header:!0,show_energy_bar:!0,view:"system",...e},this._config.view&&(this._activeView=this._config.view)}getCardSize(){return"compact"===this._activeView?3:7}render(){if(!this.hass||!this._config)return D``;const e=function(e,t){const i=t.entities||{},r=ye(e,i.flow_temp,[/sensor\.(idm_)?warmepumpe.*vorlauf/i,/sensor\.idm_.*flow_temp/i,"sensor.idm_warmepumpe_xero_warmepumpe_vorlauf"]),s=ye(e,i.return_temp,[/sensor\.(idm_)?warmepumpe.*rucklauf/i,/sensor\.idm_.*return_temp/i,"sensor.idm_warmepumpe_xero_warmepumpe_rucklauf"]),o=ye(e,i.thermal_power,[/sensor\.(idm_)?.*thermische_momentanleistung/i,/sensor\.(idm_)?.*thermal_power/i,/sensor\.(idm_)?.*momentanleistung/i,"sensor.idm_warmepumpe_xero_thermische_momentanleistung"]),a=ye(e,i.cop_current,[/sensor\.(idm_)?.*(jahresarbeitszahl_)?cop(_momentan)?/i,/sensor\.(idm_)?.*cop/i,"sensor.idm_warmepumpe_xero_jahresarbeitszahl_cop_momentan"]),n=ye(e,i.compressor,[/binary_sensor\.(idm_)?.*verdichter(_1)?/i,/sensor\.(idm_)?.*verdichter(_1)?/i,/binary_sensor\.(idm_)?.*compressor/i,"binary_sensor.idm_warmepumpe_xero_verdichter_1"]),l=ye(e,i.outdoor_temp,[/sensor\.(idm_)?.*aussentemperatur/i,/sensor\.(idm_)?.*outdoor_temp/i,"sensor.idm_warmepumpe_xero_aussentemperatur"]),c=ye(e,i.heat_request,[/binary_sensor\.(idm_)?.*heizanforderung/i,/sensor\.(idm_)?.*heizanforderung/i,"sensor.idm_warmepumpe_xero_heizanforderung"]),d=ye(e,i.cool_request,[/binary_sensor\.(idm_)?.*kuhlanforderung/i,/sensor\.(idm_)?.*kuhlanforderung/i,"sensor.idm_warmepumpe_xero_kuhlanforderung"]),p=ye(e,i.operating_mode,["select.idm_warmepumpe_xero_systembetriebsart",/select\.(idm_)?.*(system)?betriebsart/i,/select\.(idm_)?.*betriebsart/i,/sensor\.(idm_)?.*(system)?betriebsart(_wp)?/i,/sensor\.(idm_)?.*betriebsart(_wp)?/i,"sensor.idm_warmepumpe_xero_betriebsart_wp"]),h=ye(e,i.dhw_temp_top,[/sensor\.(warmwasser_)?warmwasser_oben/i,/sensor\.idm_.*dhw_temp_top/i,"sensor.warmwasser_warmwasser_oben"]),m=ye(e,i.dhw_temp_bottom,[/sensor\.(warmwasser_)?warmwasser_unten/i,/sensor\.idm_.*dhw_temp_bottom/i,"sensor.warmwasser_warmwasser_unten"]),u=ye(e,i.dhw_target_temp,[/sensor\.(warmwasser_)?warmwasser_sollwert/i,/water_heater\..*/i,"sensor.warmwasser_warmwasser_sollwert"]),f=ye(e,i.dhw_request,[/binary_sensor\.(warmwasser_)?warmwasseranforderung/i,/sensor\.(warmwasser_)?warmwasseranforderung/i,"binary_sensor.warmwasser_warmwasseranforderung"]),g=ye(e,i.dhw_boost,["switch.idm_warmepumpe_xero_einmalige_ww_anforderung",/switch\.(idm_)?.*einmalige_ww_anforderung/i,/switch\.(idm_)?.*(einmalige_)?warmwasser(anforderung|ladung)/i,/switch\.(idm_)?.*dhw_boost/i,/switch\.(idm_)?.*dhw_one_time/i,/button\.(idm_)?.*einmalige_ww_anforderung/i]),_=ye(e,i.dhw_mode,[/sensor\.(warmwasser_)?betriebsart(_ww)?/i,/water_heater\.warmwasser.*/i]),b=ye(e,i.hk_a_flow_temp,[/sensor\.heizkreis_a_vorlauftemperatur(_hk_a)?/i,/sensor\.heizkreis_1_vorlauftemperatur/i,/sensor\.idm_.*hk_a_flow/i,"sensor.heizkreis_a_vorlauftemperatur_hk_a"]),w=ye(e,i.hk_a_target_flow,[/sensor\.heizkreis_a_sollvorlauf(temperatur)?(_hk_a)?/i,/sensor\.heizkreis_1_sollvorlauf/i,"sensor.heizkreis_a_sollvorlauftemperatur_hk_a"]),v=ye(e,i.hk_a_room_temp,[/sensor\.heizkreis_a_raumtemperatur(_hk_a)?/i,/sensor\.heizkreis_1_raumtemperatur/i,"sensor.heizkreis_a_raumtemperatur_hk_a"]),y=ye(e,i.hk_a_mode,[/sensor\.heizkreis_a_betriebsart/i,/climate\.heizkreis_a/i]),x=ye(e,i.hk_b_flow_temp,[/sensor\.heizkreis_b_vorlauftemperatur(_hk_b)?/i,/sensor\.heizkreis_2_vorlauftemperatur/i]),$=ye(e,i.pump_source_m15,[/sensor\.(idm_)?.*warmequellenpumpe(_m15)?/i,/binary_sensor\.(idm_)?.*warmequellenpumpe(_m15)?/i,"sensor.idm_warmepumpe_xero_warmequellenpumpe_m15"]),k=ye(e,i.pump_charge_m73,[/sensor\.(idm_)?.*ladepumpe(_m73)?/i,/binary_sensor\.(idm_)?.*ladepumpe(_m73)?/i,"sensor.idm_warmepumpe_xero_ladepumpe_m73"]),A=ye(e,i.pump_circulation_m64,[/sensor\.(idm_)?.*zirkulationspumpe(_m64)?/i,/binary_sensor\.(idm_)?.*zirkulationspumpe(_m64)?/i,"sensor.idm_warmepumpe_xero_zirkulationspumpe_m64"]),C=ye(e,i.electrical_power,[/sensor\.(idm_)?.*elektrische_leistungsaufnahme(_warmepumpe)?/i,/sensor\.(idm_)?.*leistungsaufnahme(_warmepumpe)?/i,/sensor\.(idm_)?.*elektrische_leistung/i,/sensor\.(idm_)?.*elektrische_momentanleistung/i,/sensor\.(idm_)?.*aufnahmeleistung/i,/sensor\.(idm_)?.*electrical_power/i,/sensor\.(idm_)?.*power_input/i,"sensor.idm_warmepumpe_xero_elektrische_leistungsaufnahme_warmepumpe","sensor.idm_warmepumpe_xero_elektrische_momentanleistung","sensor.idm_warmepumpe_xero_aufnahmeleistung"]),T=ye(e,i.pv_production,["sensor.idm_warmepumpe_xero_pv_produktion",/sensor\.(idm_)?.*pv_produktion/i,/sensor\.(idm_)?.*pv_erzeugung/i,/sensor\.(idm_)?.*pv_leistung/i,/sensor\.pv_power/i,/sensor\.solar_power/i,"sensor.idm_warmepumpe_xero_pv_leistung","sensor.pv_leistung"]),S=ye(e,i.electric_heater_power,[/sensor\.(zusatzwarmeerzeuger_)?e_heizstab_leistung/i,/sensor\.(idm_)?.*electric_heater/i,"sensor.zusatzwarmeerzeuger_e_heizstab_leistung"]),P=ye(e,i.pv_surplus,[/sensor\.(idm_)?.*pv_uberschuss/i,/sensor\.pv_surplus/i,"sensor.idm_warmepumpe_xero_pv_uberschuss"]),E=ye(e,i.battery_soc,[/sensor\.(idm_)?.*batterie_soc/i,/sensor\.battery_soc/i,"sensor.idm_warmepumpe_xero_batterie_soc"]),M=ye(e,i.heat_produced_today,[/sensor\.(idm_)?.*warmemenge(_gesamt|_heute)?/i,/sensor\.(idm_)?.*heat_energy/i]),z=ye(e,i.heating_percentage,[/sensor\.(idm_)?.*heizen_prozent/i,/sensor\.(idm_)?.*betriebsstunden_heizen/i]),I=ye(e,i.cooling_percentage,[/sensor\.(idm_)?.*kuhlen_prozent/i,/sensor\.(idm_)?.*betriebsstunden_kuhlen/i]),R=ye(e,i.dhw_percentage,[/sensor\.(idm_)?.*warmwasser_prozent/i,/sensor\.(idm_)?.*betriebsstunden_warmwasser/i]),H=ye(e,i.defrost_percentage,[/sensor\.(idm_)?.*abtauen_prozent/i,/sensor\.(idm_)?.*betriebsstunden_abtauen/i]),L=we(e,r),O=we(e,s),B=we(e,l),F=we(e,a),V=we(e,o),U=we(e,C),W=void 0!==U?U:void 0!==V&&void 0!==F&&F>0?parseFloat((V/F).toFixed(2)):void 0,D=we(e,T),N=ve(e,n)||void 0!==V&&V>.5,q=ve(e,c),K=ve(e,d),j=we(e,h),G=we(e,m),Q=we(e,u),Z=ve(e,f),Y=ve(e,g),J=be(e,$),X=ve(e,$)||parseFloat(J||"0")>0,ee=be(e,k),te=ve(e,k)||parseFloat(ee||"0")>0,ie=be(e,A),re=ve(e,A)||parseFloat(ie||"0")>0,se=we(e,S),oe=void 0!==se&&se>0,ae=we(e,P),ne=we(e,E),le=[],ce=t.room_entities&&t.room_entities.length>0?t.room_entities:Object.keys(e?.states||{}).filter(e=>e.startsWith("climate.zonenmodul_")||e.startsWith("climate.idm_zone_")||e.startsWith("sensor.zonenmodul_raum_")),de=new Set;for(const t of ce){const i=e?.states[t];if(!i)continue;let r=i.attributes.friendly_name||t.replace(/^(climate|sensor)\./,"").replace(/_/g," ");if(r=r.replace(/Zonenmodul\s*/i,"").replace(/Klimagerät\s*/i,"").trim(),de.has(r))continue;de.add(r);const s=i.attributes.current_temperature??we(e,t),o=i.attributes.temperature;let a=i.attributes.current_humidity;if(void 0===a){const i=t.replace(/^(climate|sensor)\./,""),s=Object.keys(e?.states||{}).find(e=>(e.includes(i)||e.includes(r.toLowerCase().replace(/\s+/g,"_")))&&(e.includes("feuchtigkeit")||e.includes("humidity")||e.includes("feuchte")));s&&(a=we(e,s))}const n=i.attributes.hvac_action||i.state;let l="idle",c="grey";"heating"===n||void 0!==s&&void 0!==o&&s<o&&q?(l="heating",c="orange"):"cooling"===n||void 0!==s&&void 0!==o&&s>o&&K?(l="cooling",c="blue"):"off"===i.state&&(l="off",c="grey"),le.push({entity_id:t,name:r,current_temp:s,target_temp:o,humidity:a,hvac_mode:i.state,action:l,status_color:c})}let pe="generic";return r?.includes("xero")||Object.keys(e?.states||{}).some(e=>e.includes("idm_warmepumpe_xero"))?pe="xerolux":Object.keys(e?.states||{}).some(e=>e.includes("idm_heatpump"))?pe="kodebach":t.entities&&Object.keys(t.entities).length>0&&(pe="manual"),{outdoorTemp:B,flowTemp:L,returnTemp:O,flowTempColor:_e(L),returnTempColor:_e(O),copCurrent:F,thermalPower:V,electricalPower:W,compressorActive:N,heatRequest:q,coolRequest:K,operatingMode:be(e,p)||(q?"heating":K?"cooling":"idle"),dhwTempTop:j,dhwTempBottom:G,dhwTargetTemp:Q,dhwRequest:Z,dhwBoost:Y,dhwMode:be(e,_)||"auto",dhwColorTop:_e(j),dhwColorBottom:_e(G),hkA:{name:"HK A",flowTemp:we(e,b)??L,targetFlow:we(e,w),roomTemp:we(e,v),mode:be(e,y)||"auto",active:!0,flowColor:_e(we(e,b)??L)},hkB:x?{name:"HK B",flowTemp:we(e,x),mode:"auto",active:!0,flowColor:_e(we(e,x))}:void 0,pumpSourceM15:{active:X,value:J},pumpChargeM73:{active:te,value:ee},pumpCirculationM64:{active:re,value:ie},electricHeaterPower:se,electricHeaterActive:oe,pvSurplus:ae,pvProduction:D,batterySoc:ne,heatProducedToday:we(e,M),heatingPercentage:we(e,z),coolingPercentage:we(e,I),dhwPercentage:we(e,R),defrostPercentage:we(e,H),inverterFrequency:we(e,ye(e,i.inverter_frequency,[/inverter_frequenz/i,/inverter_frequency/i])),highPressure:we(e,ye(e,i.high_pressure,[/hochdruck/i,/high_pressure/i])),lowPressure:we(e,ye(e,i.low_pressure,[/niederdruck/i,/low_pressure/i])),evaporatorTemp:we(e,ye(e,i.evaporator_temp,[/verdampfer/i,/evaporator/i])),condenserTemp:we(e,ye(e,i.condenser_temp,[/verflussiger/i,/condenser/i])),hasErrors:!1,rooms:le,detectedIntegration:pe,entityIds:{outdoorTemp:l,flowTemp:r,returnTemp:s,copCurrent:a,thermalPower:o,electricalPower:C,compressor:n,heatRequest:c,coolRequest:d,operatingMode:p,dhwTempTop:h,dhwTempBottom:m,dhwTargetTemp:u,dhwRequest:f,dhwBoost:g,dhwMode:_,hkAFlow:b,hkATargetFlow:w,hkARoomTemp:v,hkAMode:y,pumpSourceM15:$,pumpChargeM73:k,pumpCirculationM64:A,electricHeater:S,pvSurplus:P,pvProduction:T,batterySoc:E,heatProducedToday:M,heatingPercentage:z,coolingPercentage:I,dhwPercentage:R,defrostPercentage:H}}}(this.hass,this._config);let t="idle",i=Be("common.idle");return e.dhwRequest?(t="dhw",i=Be("common.dhw")):e.heatRequest||e.compressorActive&&("heating"===e.operatingMode||"heizen"===e.operatingMode)?(t="heating",i=Be("common.heating")):(e.coolRequest||e.compressorActive&&("cooling"===e.operatingMode||"kuhlen"===e.operatingMode))&&(t="cooling",i=Be("common.cooling")),D`
       <ha-card>
         <div class="card-container">
           <!-- Header -->
@@ -941,7 +953,7 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
                       </svg>
                     </div>
                     <div>
-                      <h1 class="header-title">${this._config.title||Fe("common.title")}</h1>
+                      <h1 class="header-title">${this._config.title||Be("common.title")}</h1>
                       <div class="header-subtitle">
                         <span
                           class="status-badge ${t} clickable"
@@ -957,7 +969,7 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
                                 @click="${()=>this._handleEntityClick(e.entityIds.outdoorTemp)}"
                                 title="Außentemperatur"
                               >
-                                • ${Fe("common.outdoor")}: ${e.outdoorTemp.toFixed(1)}°C
+                                • ${Be("common.outdoor")}: ${e.outdoorTemp.toFixed(1)}°C
                               </span>
                             `:""}
                       </div>
@@ -970,19 +982,19 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
                       class="view-tab ${"system"===this._activeView?"active":""}"
                       @click="${()=>this._switchView("system")}"
                     >
-                      ${Fe("views.system")}
+                      ${Be("views.system")}
                     </button>
                     <button
                       class="view-tab ${"compact"===this._activeView?"active":""}"
                       @click="${()=>this._switchView("compact")}"
                     >
-                      ${Fe("views.compact")}
+                      ${Be("views.compact")}
                     </button>
                     <button
                       class="view-tab ${"expert"===this._activeView?"active":""}"
                       @click="${()=>this._switchView("expert")}"
                     >
-                      ${Fe("views.expert")}
+                      ${Be("views.expert")}
                     </button>
                   </div>
                 </div>
@@ -992,7 +1004,7 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
           ${this._renderActiveView(e)}
         </div>
       </ha-card>
-    `}_renderActiveView(e){const t=e=>this._handleEntityClick(e);switch(this._activeView){case"compact":return function(e,t,i){const r=void 0!==e.outdoorTemp?`${e.outdoorTemp.toFixed(1)}°C`:"--",s=void 0!==e.flowTemp?`${e.flowTemp.toFixed(1)}°C`:"--",o=void 0!==e.returnTemp?`${e.returnTemp.toFixed(1)}°C`:"--",a=void 0!==e.thermalPower?`${e.thermalPower.toFixed(1)} kW`:"--",n=void 0!==e.copCurrent?e.copCurrent.toFixed(2):"--",l=void 0!==e.dhwTempTop?`${e.dhwTempTop.toFixed(1)}°C`:"--";return D`
+    `}_renderActiveView(e){const t=e=>this._handleEntityClick(e),i=e=>this._handleToggleEntity(e);switch(this._activeView){case"compact":return function(e,t,i){const r=void 0!==e.outdoorTemp?`${e.outdoorTemp.toFixed(1)}°C`:"--",s=void 0!==e.flowTemp?`${e.flowTemp.toFixed(1)}°C`:"--",o=void 0!==e.returnTemp?`${e.returnTemp.toFixed(1)}°C`:"--",a=void 0!==e.thermalPower?`${e.thermalPower.toFixed(1)} kW`:"--",n=void 0!==e.copCurrent?e.copCurrent.toFixed(2):"--",l=void 0!==e.dhwTempTop?`${e.dhwTempTop.toFixed(1)}°C`:"--";return D`
     <div class="compact-view">
       <!-- Main Status Row -->
       <div class="quick-stats-bar">
@@ -1002,7 +1014,7 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
           @click="${()=>i(e.entityIds.flowTemp)}"
           title="Vorlauftemperatur"
         >
-          <span class="label">${Fe("common.flow")}</span>
+          <span class="label">${Be("common.flow")}</span>
           <div class="value-row">
             <span class="value" style="color: ${e.flowTempColor}">${s}</span>
           </div>
@@ -1014,7 +1026,7 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
           @click="${()=>i(e.entityIds.returnTemp)}"
           title="Rücklauftemperatur"
         >
-          <span class="label">${Fe("common.return")}</span>
+          <span class="label">${Be("common.return")}</span>
           <div class="value-row">
             <span class="value" style="color: ${e.returnTempColor}">${o}</span>
           </div>
@@ -1026,7 +1038,7 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
           @click="${()=>i(e.entityIds.copCurrent)}"
           title="Momentan-COP"
         >
-          <span class="label">${Fe("common.cop")}</span>
+          <span class="label">${Be("common.cop")}</span>
           <div class="value-row">
             <span class="value" style="color: #10b981">${n}</span>
           </div>
@@ -1038,7 +1050,7 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
           @click="${()=>i(e.entityIds.thermalPower)}"
           title="Thermische Leistung"
         >
-          <span class="label">${Fe("common.thermal")}</span>
+          <span class="label">${Be("common.thermal")}</span>
           <div class="value-row">
             <span class="value" style="color: #ffa500">${a}</span>
           </div>
@@ -1050,7 +1062,7 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
           @click="${()=>i(e.entityIds.dhwTempTop)}"
           title="Warmwasser Oben"
         >
-          <span class="label">${Fe("common.dhw")}</span>
+          <span class="label">${Be("common.dhw")}</span>
           <div class="value-row">
             <span class="value" style="color: ${e.dhwColorTop}">${l}</span>
           </div>
@@ -1062,7 +1074,7 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
           @click="${()=>i(e.entityIds.outdoorTemp)}"
           title="Außentemperatur"
         >
-          <span class="label">${Fe("common.outdoor")}</span>
+          <span class="label">${Be("common.outdoor")}</span>
           <div class="value-row">
             <span class="value" style="color: #00c8ff">${r}</span>
           </div>
@@ -1297,7 +1309,7 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
       </div>
     </div>
   `}(e,this._config,t);default:return D`
-          ${function(e,t,i){const r=!1!==t.show_animation,s=r?"flow-particles":"",o=e.compressorActive,a=e.pumpSourceM15.active,n=e.pumpChargeM73.active,l=e.pumpCirculationM64.active,c=e.electricHeaterActive,d=void 0!==e.outdoorTemp?`${e.outdoorTemp.toFixed(1)}°C`:"--",p=void 0!==e.flowTemp?`${e.flowTemp.toFixed(1)}°C`:"--",h=void 0!==e.returnTemp?`${e.returnTemp.toFixed(1)}°C`:"--",m=void 0!==e.dhwTempTop?`${e.dhwTempTop.toFixed(1)}°C`:"--",u=void 0!==e.dhwTempBottom?`${e.dhwTempBottom.toFixed(1)}°C`:"--",f=void 0!==e.hkA.flowTemp?`${e.hkA.flowTemp.toFixed(1)}°C`:"--",g=void 0!==e.hkA.targetFlow?`${e.hkA.targetFlow.toFixed(1)}°C`:"--",_=void 0!==e.thermalPower?`${e.thermalPower.toFixed(1)} kW`:"--",b=void 0!==e.copCurrent?e.copCurrent.toFixed(2):"--",v=void 0!==e.electricHeaterPower?`${e.electricHeaterPower} W`:"0 W";return D`
+          ${function(e,t,i,r){const s=!1!==t.show_animation,o=s?"flow-particles":"",a=e.compressorActive,n=e.pumpSourceM15.active,l=e.pumpChargeM73.active,c=e.pumpCirculationM64.active,d=e.electricHeaterActive,p=void 0!==e.outdoorTemp?`${e.outdoorTemp.toFixed(1)}°C`:"--",h=void 0!==e.flowTemp?`${e.flowTemp.toFixed(1)}°C`:"--",m=void 0!==e.returnTemp?`${e.returnTemp.toFixed(1)}°C`:"--",u=void 0!==e.dhwTempTop?`${e.dhwTempTop.toFixed(1)}°C`:"--",f=void 0!==e.dhwTempBottom?`${e.dhwTempBottom.toFixed(1)}°C`:"--",g=void 0!==e.hkA.flowTemp?`${e.hkA.flowTemp.toFixed(1)}°C`:"--",_=void 0!==e.hkA.targetFlow?`${e.hkA.targetFlow.toFixed(1)}°C`:"--",b=void 0!==e.thermalPower?`${e.thermalPower.toFixed(1)} kW`:"--",w=void 0!==e.copCurrent?e.copCurrent.toFixed(2):"--",v=void 0!==e.electricHeaterPower?`${e.electricHeaterPower} W`:"0 W";return D`
     <div class="scada-container">
       <svg class="scada-svg" viewBox="0 0 920 480" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -1335,66 +1347,86 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
           </filter>
         </defs>
 
+        <!-- Background grid subtle styling -->
+        <rect x="0" y="0" width="920" height="480" fill="none" rx="16" />
+
         <!-- ========================================== -->
-        <!-- 1. LEFT: HEAT SOURCE (Outdoor / Brine)    -->
+        <!-- 1. LEFT: HEAT SOURCE (Air / Ground Source) -->
         <!-- ========================================== -->
-        <g
-          id="heat-source"
-          class="svg-clickable"
-          transform="translate(30, 140)"
-          @click="${()=>i(e.entityIds.outdoorTemp)}"
-        >
-          <!-- Source Box -->
-          <rect x="0" y="0" width="130" height="180" rx="12" fill="url(#sourceGrad)" stroke="rgba(0, 200, 255, 0.3)" stroke-width="1.5" />
-          
-          <text x="65" y="24" text-anchor="middle" fill="#00c8ff" font-size="11" font-weight="700" letter-spacing="0.5">
-            ${Fe("components.air_intake").toUpperCase()}
+        <g id="heat-source" transform="translate(40, 140)">
+          <!-- Source Chassis -->
+          <rect
+            x="0"
+            y="0"
+            width="120"
+            height="180"
+            rx="14"
+            fill="url(#sourceGrad)"
+            stroke="rgba(0, 200, 255, 0.3)"
+            stroke-width="1.5"
+            class="svg-clickable"
+            @click="${()=>i(e.entityIds.outdoorTemp)}"
+          />
+          <text x="60" y="24" text-anchor="middle" fill="#00c8ff" font-size="11" font-weight="700" letter-spacing="0.5">
+            WÄRMEQUELLE
           </text>
-          
-          <!-- Fan / Air Intake Visual -->
-          <circle cx="65" cy="75" r="32" fill="rgba(0, 200, 255, 0.05)" stroke="rgba(0, 200, 255, 0.4)" stroke-width="1.5" />
-          <g transform="translate(65, 75)">
-            <g class="${o&&r?"rotating-pump":""}">
-              <path d="M-22,0 Q0,-12 22,0 Q0,12 -22,0 Z" fill="#00c8ff" opacity="0.6" />
-              <path d="M0,-22 Q-12,0 0,22 Q12,0 0,-22 Z" fill="#00c8ff" opacity="0.6" />
-              <circle cx="0" cy="0" r="5" fill="#ffffff" />
+          <text x="60" y="40" text-anchor="middle" fill="rgba(255, 255, 255, 0.6)" font-size="9">
+            LUFT / SOLE
+          </text>
+
+          <!-- Fan / Ground Evaporator Animated Symbol -->
+          <g transform="translate(60, 95)" class="svg-clickable" @click="${()=>i(e.entityIds.outdoorTemp)}">
+            <circle cx="0" cy="0" r="28" fill="rgba(0, 0, 0, 0.3)" stroke="rgba(0, 200, 255, 0.4)" stroke-width="2" />
+            <g class="${a&&s?"rotating-fan":""}">
+              <path d="M0,0 L0,-22 A6,6 0 0,1 6,-20 L0,0" fill="#00c8ff" opacity="0.85" />
+              <path d="M0,0 L22,0 A6,6 0 0,1 20,6 L0,0" fill="#00c8ff" opacity="0.85" />
+              <path d="M0,0 L0,22 A6,6 0 0,1 -6,20 L0,0" fill="#00c8ff" opacity="0.85" />
+              <path d="M0,0 L-22,0 A6,6 0 0,1 -20,-6 L0,0" fill="#00c8ff" opacity="0.85" />
+              <circle cx="0" cy="0" r="6" fill="#ffffff" />
             </g>
           </g>
 
-          <!-- Outdoor Temp Badge -->
-          <rect x="15" y="125" width="100" height="40" rx="8" fill="rgba(0, 0, 0, 0.4)" stroke="rgba(255, 255, 255, 0.1)" />
-          <text x="65" y="140" text-anchor="middle" fill="rgba(255, 255, 255, 0.6)" font-size="9">${Fe("common.outdoor")}</text>
-          <text x="65" y="157" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${d}</text>
+          <!-- Outdoor Temperature Badge -->
+          <g
+            class="svg-clickable"
+            transform="translate(15, 142)"
+            @click="${()=>i(e.entityIds.outdoorTemp)}"
+          >
+            <rect x="0" y="0" width="90" height="26" rx="6" fill="rgba(0, 0, 0, 0.5)" stroke="rgba(0, 200, 255, 0.4)" />
+            <text x="45" y="17" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">
+              ${p}
+            </text>
+          </g>
         </g>
 
-        <!-- Source Pipes & Pump M15 -->
-        <!-- Source In Pipe (Left -> Right into HP) -->
+        <!-- Source Pipes (Connecting Heat Source <-> HP) -->
+        <!-- Source Inflow (Suction / Ambient air into HP, Left -> Right: x=160 -> x=260) -->
         <path d="M 160 190 L 260 190" class="flow-pipe-bg" />
         <path d="M 160 190 L 260 190" class="flow-pipe" stroke="#00c8ff" />
-        <path d="M 160 190 L 260 190" class="${s}" stroke="#ffffff" />
+        <path d="M 160 190 L 260 190" class="${n&&s?"flow-particles":""}" stroke="#ffffff" />
         <!-- Direction Arrow Left -> Right -->
-        <polygon points="216,186 226,190 216,194" fill="#00c8ff" opacity="0.9" />
+        <polygon points="210,186 218,190 210,194" fill="#00c8ff" opacity="0.9" />
 
-        <!-- Source Out Pipe (Right -> Left out of HP) -->
+        <!-- Source Outflow (Exhaust / Return air from HP, Right -> Left: x=260 -> x=160) -->
         <path d="M 260 270 L 160 270" class="flow-pipe-bg" />
-        <path d="M 260 270 L 160 270" class="flow-pipe" stroke="#4da8ff" />
-        <path d="M 260 270 L 160 270" class="${s}" stroke="#ffffff" />
+        <path d="M 260 270 L 160 270" class="flow-pipe" stroke="#0084ff" />
+        <path d="M 260 270 L 160 270" class="${n&&s?"flow-particles":""}" stroke="#ffffff" />
         <!-- Direction Arrow Right -> Left -->
-        <polygon points="204,266 194,270 204,274" fill="#4da8ff" opacity="0.9" />
+        <polygon points="210,266 202,270 210,274" fill="#0084ff" opacity="0.9" />
 
-        <!-- Pump M15 (Source Pump) -->
+        <!-- Pump M15 (Source Pump) on return line -->
         <g
           id="pump-m15"
           class="svg-clickable"
-          transform="translate(200, 190)"
+          transform="translate(195, 270)"
           @click="${()=>i(e.entityIds.pumpSourceM15)}"
         >
-          <circle cx="0" cy="0" r="16" fill="#1e293b" stroke="${a?"#00c8ff":"rgba(255, 255, 255, 0.2)"}" stroke-width="2" class="${a?"pump-glow":""}" />
-          <g class="${a&&r?"rotating-pump":""}">
-            <path d="M-8,0 L8,0 M0,-8 L0,8" stroke="${a?"#00c8ff":"#94a3b8"}" stroke-width="2.5" stroke-linecap="round" />
-            <circle cx="0" cy="0" r="3" fill="#ffffff" />
+          <circle cx="0" cy="0" r="13" fill="#0f172a" stroke="${n?"#00c8ff":"rgba(255, 255, 255, 0.2)"}" stroke-width="1.5" class="${n?"pump-glow":""}" />
+          <g class="${n&&s?"rotating-pump":""}">
+            <path d="M-6,0 L6,0 M0,-6 L0,6" stroke="${n?"#00c8ff":"#64748b"}" stroke-width="2" stroke-linecap="round" />
+            <circle cx="0" cy="0" r="2" fill="#ffffff" />
           </g>
-          <text x="0" y="-22" text-anchor="middle" fill="${a?"#00c8ff":"rgba(255, 255, 255, 0.6)"}" font-size="9" font-weight="600">M15</text>
+          <text x="0" y="22" text-anchor="middle" fill="rgba(255, 255, 255, 0.6)" font-size="7" font-weight="600">M15</text>
         </g>
 
 
@@ -1453,7 +1485,7 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
           >
             <rect x="0" y="0" width="110" height="28" rx="6" fill="rgba(0, 0, 0, 0.45)" stroke="rgba(255, 255, 255, 0.08)" />
             <text x="55" y="10" text-anchor="middle" fill="rgba(255, 255, 255, 0.6)" font-size="8">COP</text>
-            <text x="55" y="23" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700">${b}</text>
+            <text x="55" y="23" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700">${w}</text>
           </g>
 
           <g
@@ -1463,7 +1495,7 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
           >
             <rect x="0" y="0" width="110" height="28" rx="6" fill="rgba(0, 0, 0, 0.45)" stroke="rgba(255, 255, 255, 0.08)" />
             <text x="55" y="10" text-anchor="middle" fill="rgba(255, 255, 255, 0.6)" font-size="8">TH. LEISTUNG</text>
-            <text x="55" y="23" text-anchor="middle" fill="#ffa500" font-size="11" font-weight="700">${_}</text>
+            <text x="55" y="23" text-anchor="middle" fill="#ffa500" font-size="11" font-weight="700">${b}</text>
           </g>
 
           <!-- ========================================== -->
@@ -1490,14 +1522,14 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
             transform="translate(130, 118)"
             @click="${()=>i(e.entityIds.compressor)}"
           >
-            <circle cx="0" cy="0" r="22" fill="#0f172a" stroke="${o?"#00d2ff":"rgba(255, 255, 255, 0.2)"}" stroke-width="2" class="${o?"pump-glow":""}" />
-            <g class="${o&&r?"rotating-compressor":""}">
-              <path d="M0,0 Q-9,-11 -16,0 Q-9,11 0,0" fill="${o?"#00d2ff":"#64748b"}" opacity="0.8" />
-              <path d="M0,0 Q9,-11 16,0 Q9,11 0,0" fill="${o?"#00d2ff":"#64748b"}" opacity="0.8" />
+            <circle cx="0" cy="0" r="22" fill="#0f172a" stroke="${a?"#00d2ff":"rgba(255, 255, 255, 0.2)"}" stroke-width="2" class="${a?"pump-glow":""}" />
+            <g class="${a&&s?"rotating-compressor":""}">
+              <path d="M0,0 Q-9,-11 -16,0 Q-9,11 0,0" fill="${a?"#00d2ff":"#64748b"}" opacity="0.8" />
+              <path d="M0,0 Q9,-11 16,0 Q9,11 0,0" fill="${a?"#00d2ff":"#64748b"}" opacity="0.8" />
               <circle cx="0" cy="0" r="3.5" fill="#ffffff" />
             </g>
-            <text x="0" y="32" text-anchor="middle" fill="${o?"#00d2ff":"rgba(255, 255, 255, 0.6)"}" font-size="8.5" font-weight="700">
-              VERDICHTER ${o?"AN":"AUS"}
+            <text x="0" y="32" text-anchor="middle" fill="${a?"#00d2ff":"rgba(255, 255, 255, 0.6)"}" font-size="8.5" font-weight="700">
+              VERDICHTER ${a?"AN":"AUS"}
             </text>
           </g>
 
@@ -1533,13 +1565,13 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
         <!-- ========================================== -->
         <!-- 3. TOP: DOMESTIC HOT WATER (DHW) TANK      -->
         <!-- ========================================== -->
-        <g id="dhw-tank" transform="translate(320, 15)">
+        <g id="dhw-tank" transform="translate(320, 10)">
           <!-- Cylinder Body -->
           <rect
             x="0"
             y="0"
             width="140"
-            height="75"
+            height="80"
             rx="14"
             fill="url(#dhwTankGrad)"
             stroke="rgba(255, 255, 255, 0.2)"
@@ -1548,8 +1580,8 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
             @click="${()=>i(e.entityIds.dhwRequest||e.entityIds.dhwMode)}"
           />
 
-          <!-- DHW Title & Status -->
-          <text x="70" y="16" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700" letter-spacing="0.5">
+          <!-- DHW Title -->
+          <text x="70" y="15" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700" letter-spacing="0.5">
             WARMWASSER
           </text>
 
@@ -1558,9 +1590,9 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
             class="svg-clickable"
             @click="${()=>i(e.entityIds.dhwTempTop)}"
           >
-            <circle cx="24" cy="40" r="4" fill="${e.dhwColorTop}" />
-            <text x="32" y="44" fill="#ffffff" font-size="11" font-weight="700">${m}</text>
-            <text x="32" y="32" fill="rgba(255, 255, 255, 0.5)" font-size="7">OBEN</text>
+            <circle cx="22" cy="34" r="3.5" fill="${e.dhwColorTop}" />
+            <text x="30" y="38" fill="#ffffff" font-size="11" font-weight="700">${u}</text>
+            <text x="30" y="27" fill="rgba(255, 255, 255, 0.5)" font-size="7">OBEN</text>
           </g>
 
           <!-- Bottom Temperature Gauge -->
@@ -1568,23 +1600,48 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
             class="svg-clickable"
             @click="${()=>i(e.entityIds.dhwTempBottom)}"
           >
-            <circle cx="85" cy="40" r="4" fill="${e.dhwColorBottom}" />
-            <text x="93" y="44" fill="#ffffff" font-size="11" font-weight="700">${u}</text>
-            <text x="93" y="32" fill="rgba(255, 255, 255, 0.5)" font-size="7">UNTEN</text>
+            <circle cx="85" cy="34" r="3.5" fill="${e.dhwColorBottom}" />
+            <text x="93" y="38" fill="#ffffff" font-size="11" font-weight="700">${f}</text>
+            <text x="93" y="27" fill="rgba(255, 255, 255, 0.5)" font-size="7">UNTEN</text>
           </g>
 
-          <!-- Request indicator / charging wave -->
-          ${e.dhwRequest?D`
-                <path d="M 10 62 Q 35 56 70 62 T 130 62" fill="none" stroke="#ff4d4d" stroke-width="2" class="tank-wave" />
-                <text x="70" y="70" text-anchor="middle" fill="#ff4d4d" font-size="8" font-weight="700">LÄDT</text>
-              `:D`<text x="70" y="70" text-anchor="middle" fill="rgba(255, 255, 255, 0.4)" font-size="7">BEREIT</text>`}
+          <!-- 1x DHW Boost Action Button -->
+          <g
+            class="svg-clickable"
+            transform="translate(12, 52)"
+            @click="${t=>{t.stopPropagation(),r&&e.entityIds.dhwBoost?r(e.entityIds.dhwBoost):i(e.entityIds.dhwBoost||e.entityIds.dhwRequest)}}"
+            title="Einmalige Warmwasser-Anforderung (1x Boost)"
+          >
+            <rect
+              x="0"
+              y="0"
+              width="116"
+              height="20"
+              rx="10"
+              fill="${e.dhwBoost?"rgba(255, 165, 0, 0.4)":"rgba(0, 0, 0, 0.4)"}"
+              stroke="${e.dhwBoost?"#ffa500":"rgba(255, 255, 255, 0.25)"}"
+              stroke-width="1"
+              class="${e.dhwBoost?"heater-glow":""}"
+            />
+            <text
+              x="58"
+              y="13.5"
+              text-anchor="middle"
+              fill="${e.dhwBoost?"#ffb703":"rgba(255, 255, 255, 0.85)"}"
+              font-size="8"
+              font-weight="700"
+              letter-spacing="0.2"
+            >
+              ${e.dhwBoost?"⚡ 1x BOOST AKTIV":"⚡ 1x WW-ANFORDERUNG"}
+            </text>
+          </g>
         </g>
 
         <!-- DHW Connecting Pipes & Pump M73 -->
         <!-- DHW Feed Pipe (HP -> DHW, upwards from y=110 to y=90) -->
         <path d="M 390 110 L 390 90" class="flow-pipe-bg" />
         <path d="M 390 110 L 390 90" class="flow-pipe" stroke="${e.dhwColorTop}" />
-        <path d="M 390 110 L 390 90" class="${e.dhwRequest&&r?"flow-particles":""}" stroke="#ffffff" />
+        <path d="M 390 110 L 390 90" class="${e.dhwRequest&&s?"flow-particles":""}" stroke="#ffffff" />
         ${e.dhwRequest?D`<polygon points="386,100 390,92 394,100" fill="${e.dhwColorTop}" />`:""}
 
         <!-- Pump M73 (Charge Pump) -->
@@ -1594,12 +1651,12 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
           transform="translate(480, 52)"
           @click="${()=>i(e.entityIds.pumpChargeM73)}"
         >
-          <circle cx="0" cy="0" r="13" fill="#1e293b" stroke="${n?"#ffa500":"rgba(255, 255, 255, 0.2)"}" stroke-width="1.5" class="${n?"pump-glow":""}" />
-          <g class="${n&&r?"rotating-pump":""}">
-            <path d="M-6,0 L6,0 M0,-6 L0,6" stroke="${n?"#ffa500":"#94a3b8"}" stroke-width="2" stroke-linecap="round" />
+          <circle cx="0" cy="0" r="13" fill="#1e293b" stroke="${l?"#ffa500":"rgba(255, 255, 255, 0.2)"}" stroke-width="1.5" class="${l?"pump-glow":""}" />
+          <g class="${l&&s?"rotating-pump":""}">
+            <path d="M-6,0 L6,0 M0,-6 L0,6" stroke="${l?"#ffa500":"#94a3b8"}" stroke-width="2" stroke-linecap="round" />
             <circle cx="0" cy="0" r="2" fill="#ffffff" />
           </g>
-          <text x="0" y="-18" text-anchor="middle" fill="${n?"#ffa500":"rgba(255, 255, 255, 0.6)"}" font-size="8" font-weight="600">M73</text>
+          <text x="0" y="-18" text-anchor="middle" fill="${l?"#ffa500":"rgba(255, 255, 255, 0.6)"}" font-size="8" font-weight="600">M73</text>
         </g>
 
 
@@ -1613,13 +1670,13 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
           transform="translate(320, 365)"
           @click="${()=>i(e.entityIds.electricHeater)}"
         >
-          <rect x="0" y="0" width="140" height="50" rx="8" fill="rgba(0, 0, 0, 0.35)" stroke="${c?"#ff4d4d":"rgba(255, 255, 255, 0.1)"}" stroke-width="1.5" class="${c?"heater-glow":""}" />
-          <text x="70" y="16" text-anchor="middle" fill="${c?"#ff4d4d":"rgba(255, 255, 255, 0.7)"}" font-size="9" font-weight="700">
-            E-HEIZSTAB ${c?"AKTIV":""}
+          <rect x="0" y="0" width="140" height="50" rx="8" fill="rgba(0, 0, 0, 0.35)" stroke="${d?"#ff4d4d":"rgba(255, 255, 255, 0.1)"}" stroke-width="1.5" class="${d?"heater-glow":""}" />
+          <text x="70" y="16" text-anchor="middle" fill="${d?"#ff4d4d":"rgba(255, 255, 255, 0.7)"}" font-size="9" font-weight="700">
+            E-HEIZSTAB ${d?"AKTIV":""}
           </text>
           <!-- Heating element zigzag -->
-          <path d="M 20 32 L 35 25 L 50 35 L 65 25 L 80 35 L 95 25 L 110 32" fill="none" stroke="${c?"#ff4d4d":"#64748b"}" stroke-width="2.5" stroke-linecap="round" />
-          <text x="70" y="44" text-anchor="middle" fill="${c?"#ffa500":"rgba(255, 255, 255, 0.5)"}" font-size="8" font-weight="600">${v}</text>
+          <path d="M 20 32 L 35 25 L 50 35 L 65 25 L 80 35 L 95 25 L 110 32" fill="none" stroke="${d?"#ff4d4d":"#64748b"}" stroke-width="2.5" stroke-linecap="round" />
+          <text x="70" y="44" text-anchor="middle" fill="${d?"#ffa500":"rgba(255, 255, 255, 0.5)"}" font-size="8" font-weight="600">${v}</text>
         </g>
 
         <!-- PV & Battery Badges -->
@@ -1656,14 +1713,14 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
         <!-- Supply (Vorlauf) Main Pipe: Left -> Right into HK Station (x=520 -> x=680) -->
         <path d="M 520 160 L 680 160" class="flow-pipe-bg" />
         <path d="M 520 160 L 680 160" class="flow-pipe" stroke="${e.flowTempColor}" />
-        <path d="M 520 160 L 680 160" class="${s}" stroke="#ffffff" />
+        <path d="M 520 160 L 680 160" class="${o}" stroke="#ffffff" />
         <!-- Direction Arrow Left -> Right -->
         <polygon points="620,156 630,160 620,164" fill="${e.flowTempColor}" opacity="0.9" />
 
         <!-- Return (Rücklauf) Main Pipe: Right -> Left into HP (x=680 -> x=520) -->
         <path d="M 680 250 L 520 250" class="flow-pipe-bg" />
         <path d="M 680 250 L 520 250" class="flow-pipe" stroke="${e.returnTempColor}" />
-        <path d="M 680 250 L 520 250" class="${s}" stroke="#ffffff" />
+        <path d="M 680 250 L 520 250" class="${o}" stroke="#ffffff" />
         <!-- Direction Arrow Right -> Left -->
         <polygon points="580,246 570,250 580,254" fill="${e.returnTempColor}" opacity="0.9" />
 
@@ -1674,7 +1731,7 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
           @click="${()=>i(e.entityIds.flowTemp||e.entityIds.hkAFlow)}"
         >
           <rect x="0" y="0" width="86" height="24" rx="6" fill="rgba(0, 0, 0, 0.6)" stroke="${e.flowTempColor}" stroke-width="1" />
-          <text x="43" y="16" text-anchor="middle" fill="${e.flowTempColor}" font-size="11" font-weight="700">VL ${p}</text>
+          <text x="43" y="16" text-anchor="middle" fill="${e.flowTempColor}" font-size="11" font-weight="700">VL ${h}</text>
         </g>
 
         <g
@@ -1683,7 +1740,7 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
           @click="${()=>i(e.entityIds.returnTemp)}"
         >
           <rect x="0" y="0" width="86" height="24" rx="6" fill="rgba(0, 0, 0, 0.6)" stroke="${e.returnTempColor}" stroke-width="1" />
-          <text x="43" y="16" text-anchor="middle" fill="${e.returnTempColor}" font-size="11" font-weight="700">RL ${h}</text>
+          <text x="43" y="16" text-anchor="middle" fill="${e.returnTempColor}" font-size="11" font-weight="700">RL ${m}</text>
         </g>
 
         <!-- Heating Circuit HK A Station -->
@@ -1725,7 +1782,7 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
               @click="${()=>i(e.entityIds.hkAFlow)}"
             >
               <text x="0" y="14" fill="rgba(255, 255, 255, 0.6)" font-size="9">Vorlauf Ist:</text>
-              <text x="105" y="14" text-anchor="end" fill="${e.hkA.flowColor}" font-size="11" font-weight="700">${f}</text>
+              <text x="105" y="14" text-anchor="end" fill="${e.hkA.flowColor}" font-size="11" font-weight="700">${g}</text>
             </g>
 
             <g
@@ -1733,7 +1790,7 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
               @click="${()=>i(e.entityIds.hkATargetFlow)}"
             >
               <text x="0" y="36" fill="rgba(255, 255, 255, 0.6)" font-size="9">Vorlauf Soll:</text>
-              <text x="105" y="36" text-anchor="end" fill="#ffffff" font-size="11" font-weight="700">${g}</text>
+              <text x="105" y="36" text-anchor="end" fill="#ffffff" font-size="11" font-weight="700">${_}</text>
             </g>
 
             <g
@@ -1762,16 +1819,16 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
             transform="translate(50, 140)"
             @click="${()=>i(e.entityIds.pumpCirculationM64)}"
           >
-            <circle cx="0" cy="0" r="12" fill="#1e293b" stroke="${l?"#00c8ff":"rgba(255, 255, 255, 0.2)"}" stroke-width="1.5" class="${l?"pump-glow":""}" />
-            <g class="${l&&r?"rotating-pump":""}">
-              <path d="M-5,0 L5,0 M0,-5 L0,5" stroke="${l?"#00c8ff":"#94a3b8"}" stroke-width="1.8" stroke-linecap="round" />
+            <circle cx="0" cy="0" r="12" fill="#1e293b" stroke="${c?"#00c8ff":"rgba(255, 255, 255, 0.2)"}" stroke-width="1.5" class="${c?"pump-glow":""}" />
+            <g class="${c&&s?"rotating-pump":""}">
+              <path d="M-5,0 L5,0 M0,-5 L0,5" stroke="${c?"#00c8ff":"#94a3b8"}" stroke-width="1.8" stroke-linecap="round" />
             </g>
             <text x="20" y="4" fill="rgba(255, 255, 255, 0.7)" font-size="8" font-weight="600">Zirkulation M64</text>
           </g>
         </g>
       </svg>
     </div>
-  `}(e,this._config,t)}
+  `}(e,this._config,t,i)}
           ${function(e,t,i){if(!1===t.show_energy_bar)return D``;const r=void 0!==e.copCurrent?e.copCurrent.toFixed(2):"--",s=void 0!==e.thermalPower?`${e.thermalPower.toFixed(1)} kW`:"--",o=void 0!==e.heatProducedToday?`${e.heatProducedToday.toFixed(1)} kWh`:"--",a=void 0!==e.heatingPercentage?`${e.heatingPercentage.toFixed(0)}%`:"--",n=void 0!==e.coolingPercentage?`${e.coolingPercentage.toFixed(0)}%`:"--",l=void 0!==e.dhwPercentage?`${e.dhwPercentage.toFixed(0)}%`:"--",c=void 0!==e.defrostPercentage?`${e.defrostPercentage.toFixed(1)}%`:"--";return D`
     <div class="energy-dashboard">
       <div
@@ -1779,7 +1836,7 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
         @click="${()=>i(e.entityIds.copCurrent)}"
         title="Momentan-COP"
       >
-        <span class="kpi-label">${Fe("common.cop")}</span>
+        <span class="kpi-label">${Be("common.cop")}</span>
         <span class="kpi-value" style="color: #10b981;">${r}</span>
       </div>
 
@@ -1788,7 +1845,7 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
         @click="${()=>i(e.entityIds.thermalPower)}"
         title="Thermische Momentanleistung"
       >
-        <span class="kpi-label">${Fe("common.thermal")}</span>
+        <span class="kpi-label">${Be("common.thermal")}</span>
         <span class="kpi-value" style="color: #ffa500;">${s}</span>
       </div>
 
@@ -1797,7 +1854,7 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
         @click="${()=>i(e.entityIds.heatProducedToday)}"
         title="Wärmemenge Heute / Gesamt"
       >
-        <span class="kpi-label">${Fe("metrics.today_heat")}</span>
+        <span class="kpi-label">${Be("metrics.today_heat")}</span>
         <span class="kpi-value" style="color: #00c8ff;">${o}</span>
       </div>
 
@@ -1806,7 +1863,7 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
         @click="${()=>i(e.entityIds.heatingPercentage)}"
         title="Betriebsstunden Heizen Anteil"
       >
-        <span class="kpi-label">${Fe("metrics.heating_hours")}</span>
+        <span class="kpi-label">${Be("metrics.heating_hours")}</span>
         <span class="kpi-value" style="color: #ff9800;">${a}</span>
       </div>
 
@@ -1815,7 +1872,7 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
         @click="${()=>i(e.entityIds.coolingPercentage)}"
         title="Betriebsstunden Kühlen Anteil"
       >
-        <span class="kpi-label">${Fe("metrics.cooling_hours")}</span>
+        <span class="kpi-label">${Be("metrics.cooling_hours")}</span>
         <span class="kpi-value" style="color: #00bcd4;">${n}</span>
       </div>
 
@@ -1824,7 +1881,7 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
         @click="${()=>i(e.entityIds.dhwPercentage)}"
         title="Betriebsstunden Warmwasser Anteil"
       >
-        <span class="kpi-label">${Fe("metrics.dhw_hours")}</span>
+        <span class="kpi-label">${Be("metrics.dhw_hours")}</span>
         <span class="kpi-value" style="color: #f44336;">${l}</span>
       </div>
 
@@ -1833,26 +1890,26 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
         @click="${()=>i(e.entityIds.defrostPercentage)}"
         title="Betriebsstunden Abtauen Anteil"
       >
-        <span class="kpi-label">${Fe("metrics.defrost_hours")}</span>
+        <span class="kpi-label">${Be("metrics.defrost_hours")}</span>
         <span class="kpi-value" style="color: #9e9e9e;">${c}</span>
       </div>
     </div>
   `}(e,this._config,t)}
-          ${!1!==this._config.show_rooms?(i=e.rooms,this.hass,r=e=>this._handleEntityClick(e),i&&0!==i.length?D`
+          ${!1!==this._config.show_rooms?(r=e.rooms,this.hass,s=e=>this._handleEntityClick(e),r&&0!==r.length?D`
     <div class="rooms-section">
       <div class="section-title">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
           <path d="M12 3L2 12h3v8h14v-8h3L12 3zm0 4.5l6 5.4V18h-3v-4H9v4H6v-5.1l6-5.4z" />
         </svg>
-        ${Fe("sections.zones")} (${i.length})
+        ${Be("sections.zones")} (${r.length})
       </div>
 
       <div class="rooms-grid">
-        ${i.map(e=>{const t=void 0!==e.current_temp?`${e.current_temp.toFixed(1)}°`:"--",i=void 0!==e.target_temp?`Soll: ${e.target_temp.toFixed(1)}°`:"",s=void 0!==e.humidity?`${e.humidity.toFixed(0)} %`:"--",o=`room-tile ${e.status_color||"idle"}`;return D`
+        ${r.map(e=>{const t=void 0!==e.current_temp?`${e.current_temp.toFixed(1)}°`:"--",i=void 0!==e.target_temp?`Soll: ${e.target_temp.toFixed(1)}°`:"",r=void 0!==e.humidity?`${e.humidity.toFixed(0)} %`:"--",o=`room-tile ${e.status_color||"idle"}`;return D`
             <div
               class="${o}"
               style="cursor: pointer;"
-              @click="${()=>r&&r(e.entity_id)}"
+              @click="${()=>s&&s(e.entity_id)}"
               title="${e.name}"
             >
               <div class="room-name">${e.name}</div>
@@ -1865,7 +1922,7 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
                   <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
                   </svg>
-                  <span>${s}</span>
+                  <span>${r}</span>
                 </div>
                 <span class="room-mode-tag">
                   ${"heating"===e.action?"♨ Heizen":"cooling"===e.action?"❄ Kühlen":"Bereit"}
@@ -1876,5 +1933,5 @@ function e(e,t,i,r){var s,o=arguments.length,a=o<3?t:null===r?r=Object.getOwnPro
       </div>
     </div>
   `:D``):""}
-        `}var i,r}_switchView(e){this._activeView=e}_handleEntityClick(e){e&&ge(this,"hass-more-info",{entityId:e})}static{this.styles=xe}};e([he({attribute:!1})],Be.prototype,"hass",void 0),e([me()],Be.prototype,"_config",void 0),e([me()],Be.prototype,"_activeView",void 0),Be=e([ce("idm-heatpump-card")],Be);export{Be as IdmHeatpumpCard};
+        `}var r,s}_switchView(e){this._activeView=e}_handleEntityClick(e){e&&ge(this,"hass-more-info",{entityId:e})}_handleToggleEntity(e){if(!e||!this.hass)return;const t=e.split(".")[0];"switch"===t?this.hass.callService("switch","toggle",{entity_id:e}):"button"===t?this.hass.callService("button","press",{entity_id:e}):this.hass.callService("homeassistant","toggle",{entity_id:e})}static{this.styles=xe}};e([he({attribute:!1})],Ve.prototype,"hass",void 0),e([me()],Ve.prototype,"_config",void 0),e([me()],Ve.prototype,"_activeView",void 0),Ve=e([ce("idm-heatpump-card")],Ve);export{Ve as IdmHeatpumpCard};
 //# sourceMappingURL=idm-heatpump-card.js.map

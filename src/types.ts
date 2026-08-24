@@ -21,6 +21,7 @@ export interface IdmManualEntities {
   dhw_target_temp?: string; // warmwasser_sollwert
   dhw_request?: string; // warmwasseranforderung
   dhw_mode?: string; // betriebsart_ww
+  dhw_boost?: string; // einmalige_ww_anforderung / switch.idm_warmepumpe_xero_einmalige_ww_anforderung
 
   // Heating Circuits (HK A, B, C)
   hk_a_flow_temp?: string; // heizkreis_a_vorlauftemperatur_hk_a
@@ -119,6 +120,7 @@ export interface DiscoveredSystemData {
   dhwTempBottom?: number;
   dhwTargetTemp?: number;
   dhwRequest: boolean;
+  dhwBoost: boolean;
   dhwMode: string;
   dhwColorTop: string;
   dhwColorBottom: string;
@@ -203,6 +205,7 @@ export interface DiscoveredSystemData {
     dhwTempBottom?: string;
     dhwTargetTemp?: string;
     dhwRequest?: string;
+    dhwBoost?: string;
     dhwMode?: string;
     hkAFlow?: string;
     hkATargetFlow?: string;

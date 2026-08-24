@@ -5,7 +5,8 @@ import { localize } from '../localize/localize';
 export function renderScadaHydraulics(
   data: DiscoveredSystemData,
   config: IdmCardConfig,
-  onEntityClick: (entityId?: string) => void
+  onEntityClick: (entityId?: string) => void,
+  onToggleEntity?: (entityId?: string) => void
 ): TemplateResult {
   const animEnabled = config.show_animation !== false;
   const flowClass = animEnabled ? 'flow-particles' : '';
@@ -66,66 +67,86 @@ export function renderScadaHydraulics(
           </filter>
         </defs>
 
+        <!-- Background grid subtle styling -->
+        <rect x="0" y="0" width="920" height="480" fill="none" rx="16" />
+
         <!-- ========================================== -->
-        <!-- 1. LEFT: HEAT SOURCE (Outdoor / Brine)    -->
+        <!-- 1. LEFT: HEAT SOURCE (Air / Ground Source) -->
         <!-- ========================================== -->
-        <g
-          id="heat-source"
-          class="svg-clickable"
-          transform="translate(30, 140)"
-          @click="${() => onEntityClick(data.entityIds.outdoorTemp)}"
-        >
-          <!-- Source Box -->
-          <rect x="0" y="0" width="130" height="180" rx="12" fill="url(#sourceGrad)" stroke="rgba(0, 200, 255, 0.3)" stroke-width="1.5" />
-          
-          <text x="65" y="24" text-anchor="middle" fill="#00c8ff" font-size="11" font-weight="700" letter-spacing="0.5">
-            ${localize('components.air_intake').toUpperCase()}
+        <g id="heat-source" transform="translate(40, 140)">
+          <!-- Source Chassis -->
+          <rect
+            x="0"
+            y="0"
+            width="120"
+            height="180"
+            rx="14"
+            fill="url(#sourceGrad)"
+            stroke="rgba(0, 200, 255, 0.3)"
+            stroke-width="1.5"
+            class="svg-clickable"
+            @click="${() => onEntityClick(data.entityIds.outdoorTemp)}"
+          />
+          <text x="60" y="24" text-anchor="middle" fill="#00c8ff" font-size="11" font-weight="700" letter-spacing="0.5">
+            WÄRMEQUELLE
           </text>
-          
-          <!-- Fan / Air Intake Visual -->
-          <circle cx="65" cy="75" r="32" fill="rgba(0, 200, 255, 0.05)" stroke="rgba(0, 200, 255, 0.4)" stroke-width="1.5" />
-          <g transform="translate(65, 75)">
-            <g class="${compressorActive && animEnabled ? 'rotating-pump' : ''}">
-              <path d="M-22,0 Q0,-12 22,0 Q0,12 -22,0 Z" fill="#00c8ff" opacity="0.6" />
-              <path d="M0,-22 Q-12,0 0,22 Q12,0 0,-22 Z" fill="#00c8ff" opacity="0.6" />
-              <circle cx="0" cy="0" r="5" fill="#ffffff" />
+          <text x="60" y="40" text-anchor="middle" fill="rgba(255, 255, 255, 0.6)" font-size="9">
+            LUFT / SOLE
+          </text>
+
+          <!-- Fan / Ground Evaporator Animated Symbol -->
+          <g transform="translate(60, 95)" class="svg-clickable" @click="${() => onEntityClick(data.entityIds.outdoorTemp)}">
+            <circle cx="0" cy="0" r="28" fill="rgba(0, 0, 0, 0.3)" stroke="rgba(0, 200, 255, 0.4)" stroke-width="2" />
+            <g class="${compressorActive && animEnabled ? 'rotating-fan' : ''}">
+              <path d="M0,0 L0,-22 A6,6 0 0,1 6,-20 L0,0" fill="#00c8ff" opacity="0.85" />
+              <path d="M0,0 L22,0 A6,6 0 0,1 20,6 L0,0" fill="#00c8ff" opacity="0.85" />
+              <path d="M0,0 L0,22 A6,6 0 0,1 -6,20 L0,0" fill="#00c8ff" opacity="0.85" />
+              <path d="M0,0 L-22,0 A6,6 0 0,1 -20,-6 L0,0" fill="#00c8ff" opacity="0.85" />
+              <circle cx="0" cy="0" r="6" fill="#ffffff" />
             </g>
           </g>
 
-          <!-- Outdoor Temp Badge -->
-          <rect x="15" y="125" width="100" height="40" rx="8" fill="rgba(0, 0, 0, 0.4)" stroke="rgba(255, 255, 255, 0.1)" />
-          <text x="65" y="140" text-anchor="middle" fill="rgba(255, 255, 255, 0.6)" font-size="9">${localize('common.outdoor')}</text>
-          <text x="65" y="157" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${outdoorStr}</text>
+          <!-- Outdoor Temperature Badge -->
+          <g
+            class="svg-clickable"
+            transform="translate(15, 142)"
+            @click="${() => onEntityClick(data.entityIds.outdoorTemp)}"
+          >
+            <rect x="0" y="0" width="90" height="26" rx="6" fill="rgba(0, 0, 0, 0.5)" stroke="rgba(0, 200, 255, 0.4)" />
+            <text x="45" y="17" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">
+              ${outdoorStr}
+            </text>
+          </g>
         </g>
 
-        <!-- Source Pipes & Pump M15 -->
-        <!-- Source In Pipe (Left -> Right into HP) -->
+        <!-- Source Pipes (Connecting Heat Source <-> HP) -->
+        <!-- Source Inflow (Suction / Ambient air into HP, Left -> Right: x=160 -> x=260) -->
         <path d="M 160 190 L 260 190" class="flow-pipe-bg" />
         <path d="M 160 190 L 260 190" class="flow-pipe" stroke="#00c8ff" />
-        <path d="M 160 190 L 260 190" class="${flowClass}" stroke="#ffffff" />
+        <path d="M 160 190 L 260 190" class="${pumpSourceActive && animEnabled ? 'flow-particles' : ''}" stroke="#ffffff" />
         <!-- Direction Arrow Left -> Right -->
-        <polygon points="216,186 226,190 216,194" fill="#00c8ff" opacity="0.9" />
+        <polygon points="210,186 218,190 210,194" fill="#00c8ff" opacity="0.9" />
 
-        <!-- Source Out Pipe (Right -> Left out of HP) -->
+        <!-- Source Outflow (Exhaust / Return air from HP, Right -> Left: x=260 -> x=160) -->
         <path d="M 260 270 L 160 270" class="flow-pipe-bg" />
-        <path d="M 260 270 L 160 270" class="flow-pipe" stroke="#4da8ff" />
-        <path d="M 260 270 L 160 270" class="${flowClass}" stroke="#ffffff" />
+        <path d="M 260 270 L 160 270" class="flow-pipe" stroke="#0084ff" />
+        <path d="M 260 270 L 160 270" class="${pumpSourceActive && animEnabled ? 'flow-particles' : ''}" stroke="#ffffff" />
         <!-- Direction Arrow Right -> Left -->
-        <polygon points="204,266 194,270 204,274" fill="#4da8ff" opacity="0.9" />
+        <polygon points="210,266 202,270 210,274" fill="#0084ff" opacity="0.9" />
 
-        <!-- Pump M15 (Source Pump) -->
+        <!-- Pump M15 (Source Pump) on return line -->
         <g
           id="pump-m15"
           class="svg-clickable"
-          transform="translate(200, 190)"
+          transform="translate(195, 270)"
           @click="${() => onEntityClick(data.entityIds.pumpSourceM15)}"
         >
-          <circle cx="0" cy="0" r="16" fill="#1e293b" stroke="${pumpSourceActive ? '#00c8ff' : 'rgba(255, 255, 255, 0.2)'}" stroke-width="2" class="${pumpSourceActive ? 'pump-glow' : ''}" />
+          <circle cx="0" cy="0" r="13" fill="#0f172a" stroke="${pumpSourceActive ? '#00c8ff' : 'rgba(255, 255, 255, 0.2)'}" stroke-width="1.5" class="${pumpSourceActive ? 'pump-glow' : ''}" />
           <g class="${pumpSourceActive && animEnabled ? 'rotating-pump' : ''}">
-            <path d="M-8,0 L8,0 M0,-8 L0,8" stroke="${pumpSourceActive ? '#00c8ff' : '#94a3b8'}" stroke-width="2.5" stroke-linecap="round" />
-            <circle cx="0" cy="0" r="3" fill="#ffffff" />
+            <path d="M-6,0 L6,0 M0,-6 L0,6" stroke="${pumpSourceActive ? '#00c8ff' : '#64748b'}" stroke-width="2" stroke-linecap="round" />
+            <circle cx="0" cy="0" r="2" fill="#ffffff" />
           </g>
-          <text x="0" y="-22" text-anchor="middle" fill="${pumpSourceActive ? '#00c8ff' : 'rgba(255, 255, 255, 0.6)'}" font-size="9" font-weight="600">M15</text>
+          <text x="0" y="22" text-anchor="middle" fill="rgba(255, 255, 255, 0.6)" font-size="7" font-weight="600">M15</text>
         </g>
 
 
@@ -264,13 +285,13 @@ export function renderScadaHydraulics(
         <!-- ========================================== -->
         <!-- 3. TOP: DOMESTIC HOT WATER (DHW) TANK      -->
         <!-- ========================================== -->
-        <g id="dhw-tank" transform="translate(320, 15)">
+        <g id="dhw-tank" transform="translate(320, 10)">
           <!-- Cylinder Body -->
           <rect
             x="0"
             y="0"
             width="140"
-            height="75"
+            height="80"
             rx="14"
             fill="url(#dhwTankGrad)"
             stroke="rgba(255, 255, 255, 0.2)"
@@ -279,8 +300,8 @@ export function renderScadaHydraulics(
             @click="${() => onEntityClick(data.entityIds.dhwRequest || data.entityIds.dhwMode)}"
           />
 
-          <!-- DHW Title & Status -->
-          <text x="70" y="16" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700" letter-spacing="0.5">
+          <!-- DHW Title -->
+          <text x="70" y="15" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700" letter-spacing="0.5">
             WARMWASSER
           </text>
 
@@ -289,9 +310,9 @@ export function renderScadaHydraulics(
             class="svg-clickable"
             @click="${() => onEntityClick(data.entityIds.dhwTempTop)}"
           >
-            <circle cx="24" cy="40" r="4" fill="${data.dhwColorTop}" />
-            <text x="32" y="44" fill="#ffffff" font-size="11" font-weight="700">${dhwTopStr}</text>
-            <text x="32" y="32" fill="rgba(255, 255, 255, 0.5)" font-size="7">OBEN</text>
+            <circle cx="22" cy="34" r="3.5" fill="${data.dhwColorTop}" />
+            <text x="30" y="38" fill="#ffffff" font-size="11" font-weight="700">${dhwTopStr}</text>
+            <text x="30" y="27" fill="rgba(255, 255, 255, 0.5)" font-size="7">OBEN</text>
           </g>
 
           <!-- Bottom Temperature Gauge -->
@@ -299,18 +320,48 @@ export function renderScadaHydraulics(
             class="svg-clickable"
             @click="${() => onEntityClick(data.entityIds.dhwTempBottom)}"
           >
-            <circle cx="85" cy="40" r="4" fill="${data.dhwColorBottom}" />
-            <text x="93" y="44" fill="#ffffff" font-size="11" font-weight="700">${dhwBottomStr}</text>
-            <text x="93" y="32" fill="rgba(255, 255, 255, 0.5)" font-size="7">UNTEN</text>
+            <circle cx="85" cy="34" r="3.5" fill="${data.dhwColorBottom}" />
+            <text x="93" y="38" fill="#ffffff" font-size="11" font-weight="700">${dhwBottomStr}</text>
+            <text x="93" y="27" fill="rgba(255, 255, 255, 0.5)" font-size="7">UNTEN</text>
           </g>
 
-          <!-- Request indicator / charging wave -->
-          ${data.dhwRequest
-            ? html`
-                <path d="M 10 62 Q 35 56 70 62 T 130 62" fill="none" stroke="#ff4d4d" stroke-width="2" class="tank-wave" />
-                <text x="70" y="70" text-anchor="middle" fill="#ff4d4d" font-size="8" font-weight="700">LÄDT</text>
-              `
-            : html`<text x="70" y="70" text-anchor="middle" fill="rgba(255, 255, 255, 0.4)" font-size="7">BEREIT</text>`}
+          <!-- 1x DHW Boost Action Button -->
+          <g
+            class="svg-clickable"
+            transform="translate(12, 52)"
+            @click="${(e: Event) => {
+              e.stopPropagation();
+              if (onToggleEntity && data.entityIds.dhwBoost) {
+                onToggleEntity(data.entityIds.dhwBoost);
+              } else {
+                onEntityClick(data.entityIds.dhwBoost || data.entityIds.dhwRequest);
+              }
+            }}"
+            title="Einmalige Warmwasser-Anforderung (1x Boost)"
+          >
+            <rect
+              x="0"
+              y="0"
+              width="116"
+              height="20"
+              rx="10"
+              fill="${data.dhwBoost ? 'rgba(255, 165, 0, 0.4)' : 'rgba(0, 0, 0, 0.4)'}"
+              stroke="${data.dhwBoost ? '#ffa500' : 'rgba(255, 255, 255, 0.25)'}"
+              stroke-width="1"
+              class="${data.dhwBoost ? 'heater-glow' : ''}"
+            />
+            <text
+              x="58"
+              y="13.5"
+              text-anchor="middle"
+              fill="${data.dhwBoost ? '#ffb703' : 'rgba(255, 255, 255, 0.85)'}"
+              font-size="8"
+              font-weight="700"
+              letter-spacing="0.2"
+            >
+              ${data.dhwBoost ? '⚡ 1x BOOST AKTIV' : '⚡ 1x WW-ANFORDERUNG'}
+            </text>
+          </g>
         </g>
 
         <!-- DHW Connecting Pipes & Pump M73 -->
