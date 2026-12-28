@@ -87,3 +87,43 @@ test('ignores stale requests after switching integration and surfaces lookup fai
     console.error = originalError;
   }
 });
+
+test('a reconnect does not clear a subscription error until retry succeeds', async () => {
+  let ready;
+  let failSubscription = true;
+  let loads = 0;
+  const hass = {
+    connection: {
+      addEventListener: (_type, callback) => { ready = callback; },
+      removeEventListener: () => {},
+      subscribeEvents: async () => {
+        if (failSubscription) throw new Error('subscription denied');
+        return () => {};
+      },
+    },
+    callWS: async () => {
+      loads++;
+      return [{ entity_id: 'sensor.home', config_entry_id: 'home', disabled_by: null }];
+    },
+  };
+  const registry = new IntegrationRegistry(() => {});
+  const originalError = console.error;
+  console.error = () => {};
+  try {
+    registry.update(hass, 'home');
+    await tick();
+    assert.match(registry.error, /nicht abonniert/);
+    ready();
+    await tick();
+    assert.match(registry.error, /nicht abonniert/);
+    assert.equal(loads, 0);
+    failSubscription = false;
+    registry.retry();
+    await tick();
+    assert.equal(registry.error, '');
+    assert.equal(registry.entities[0].entity_id, 'sensor.home');
+  } finally {
+    registry.disconnect();
+    console.error = originalError;
+  }
+});

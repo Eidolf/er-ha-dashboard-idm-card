@@ -59,7 +59,9 @@ export class IntegrationRegistry {
   private async start(): Promise<void> {
     const hass = this.hass!;
     const generation = this.generation;
-    this.readyListener = () => { void this.load(generation); };
+    this.readyListener = () => {
+      if (this.unsubscribe) void this.load(generation);
+    };
     hass.connection.addEventListener('ready', this.readyListener);
     try {
       const unsubscribe = await hass.connection.subscribeEvents(
