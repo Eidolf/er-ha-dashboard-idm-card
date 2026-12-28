@@ -1,0 +1,75 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import ts from 'typescript';
+
+const source = await readFile(new URL('../src/integration-registry.ts', import.meta.url), 'utf8');
+const compiled = ts.transpileModule(source, {
+  compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+}).outputText;
+const { IntegrationRegistry } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`);
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+test('filters disabled and other entries, refreshes on registry changes, and unsubscribes', async () => {
+  let event;
+  let unsubscribed = 0;
+  let entries = [
+    { entity_id: 'sensor.home', config_entry_id: 'home', disabled_by: null },
+    { entity_id: 'sensor.disabled', config_entry_id: 'home', disabled_by: 'user' },
+    { entity_id: 'sensor.other', config_entry_id: 'other', disabled_by: null },
+  ];
+  const hass = {
+    connection: { subscribeEvents: async (callback, type) => {
+      assert.equal(type, 'entity_registry_updated');
+      event = callback;
+      return () => unsubscribed++;
+    } },
+    callWS: async (message) => {
+      assert.equal(message.type, 'config/entity_registry/list');
+      return entries;
+    },
+  };
+  const registry = new IntegrationRegistry(() => {});
+  registry.update(hass, 'home');
+  await tick();
+  assert.deepEqual(registry.entities.map((entry) => entry.entity_id), ['sensor.home']);
+  entries = [{ entity_id: 'sensor.renamed', config_entry_id: 'home', disabled_by: null }];
+  event();
+  await tick();
+  assert.deepEqual(registry.entities.map((entry) => entry.entity_id), ['sensor.renamed']);
+  registry.disconnect();
+  assert.equal(unsubscribed, 1);
+});
+
+test('ignores stale requests after switching integration and surfaces lookup failures', async () => {
+  let resolveFirst;
+  const hass = {
+    connection: { subscribeEvents: async () => () => {} },
+    callWS: () => new Promise((resolve) => { resolveFirst = resolve; }),
+  };
+  const registry = new IntegrationRegistry(() => {});
+  registry.update(hass, 'first');
+  await tick();
+  const first = resolveFirst;
+  registry.update(hass, 'second');
+  await tick();
+  first([{ entity_id: 'sensor.first', config_entry_id: 'first', disabled_by: null }]);
+  await tick();
+  assert.equal(registry.entities, undefined);
+  resolveFirst([{ entity_id: 'sensor.second', config_entry_id: 'second', disabled_by: null }]);
+  await tick();
+  assert.equal(registry.entities[0].entity_id, 'sensor.second');
+  registry.disconnect();
+
+  const originalError = console.error;
+  console.error = () => {};
+  try {
+    registry.update({ connection: hass.connection, callWS: async () => { throw new Error('denied'); } }, 'first');
+    await tick();
+    assert.match(registry.error, /nicht geladen/);
+    assert.equal(registry.entities, undefined);
+  } finally {
+    registry.disconnect();
+    console.error = originalError;
+  }
+});

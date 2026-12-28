@@ -1,4 +1,5 @@
 import { html, TemplateResult } from 'lit';
+import { HomeAssistant } from 'custom-card-helpers';
 import { DiscoveredSystemData, IdmCardConfig } from '../types';
 import { localize } from '../localize/localize';
 
@@ -10,13 +11,14 @@ export function orderedKeys(keys: readonly string[], order?: string[]): string[]
   return [...new Set([...(order || []).filter((key) => keys.includes(key)), ...keys])];
 }
 
-export function orderedMetrics(order?: string[]): string[] {
-  return orderedKeys(metricKeys, order);
+export function orderedMetrics(order?: string[], entities?: IdmCardConfig['energy_entities']): string[] {
+  return orderedKeys([...metricKeys, ...(entities || []).map((item) => `entity:${item.entity}`)], order);
 }
 
 export function renderEnergyBar(
   data: DiscoveredSystemData,
   config: IdmCardConfig,
+  hass: HomeAssistant,
   onEntityClick: (entityId?: string) => void
 ): TemplateResult {
   if (config.show_energy_bar === false) return html``;
@@ -31,9 +33,25 @@ export function renderEnergyBar(
     defrost: { label: localize('metrics.defrost_hours'), value: data.defrostPercentage !== undefined ? `${data.defrostPercentage.toFixed(1)}%` : '--', entity: data.entityIds.defrostPercentage, color: '#9e9e9e' },
   };
 
+  for (const item of config.energy_entities || []) {
+    const state = hass.states[item.entity];
+    const raw = state?.state;
+    const value = raw && raw !== 'unknown' && raw !== 'unavailable'
+      ? `${raw}${state.attributes.unit_of_measurement ? ` ${state.attributes.unit_of_measurement}` : ''}` : '--';
+    metrics[`entity:${item.entity}`] = {
+      label: item.name?.trim() || state?.attributes.friendly_name || item.entity,
+      value,
+      entity: item.entity,
+      color: '#00c8ff',
+    };
+  }
+  const visible = orderedMetrics(config.metric_order, config.energy_entities)
+    .filter((key) => !config.hidden_metrics?.includes(key) && metrics[key]?.entity);
+  if (!visible.length) return html``;
+
   return html`
     <div class="energy-dashboard">
-      ${orderedMetrics(config.metric_order).filter((key) => metrics[key].entity).map((key) => {
+      ${visible.map((key) => {
         const metric = metrics[key];
         return html`
           <div class="energy-kpi clickable" @click="${() => onEntityClick(metric.entity)}" title="${metric.label}">

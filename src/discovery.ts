@@ -1,5 +1,6 @@
 import { HomeAssistant } from 'custom-card-helpers';
 import { DiscoveredSystemData, IdmCardConfig, RoomZoneState } from './types';
+import type { IntegrationEntity } from './integration-registry';
 
 /**
  * Interpolates color based on temperature:
@@ -68,26 +69,36 @@ export function findEntity(
   hass: HomeAssistant,
   manualEntity: string | undefined,
   patterns: (string | RegExp)[],
-  prefix?: string
+  prefix?: string,
+  registry?: IntegrationEntity[]
 ): string | undefined {
   if (manualEntity) return hass?.states[manualEntity] ? manualEntity : undefined;
 
-  const entityIds = Object.keys(hass?.states || {}).filter((id) =>
-    !prefix || id.split('.')[1]?.startsWith(prefix)
+  const entityIds = (registry ? registry.map((entry) => entry.entity_id) : Object.keys(hass?.states || {})).filter((id) =>
+    hass.states[id] && (!prefix || id.split('.')[1]?.startsWith(prefix))
   );
+  const entries = new Map(registry?.map((entry) => [entry.entity_id, entry]));
   const canonicalId = (id: string): string => {
     if (!prefix) return id;
     const dot = id.indexOf('.');
     return `${id.slice(0, dot + 1)}${id.slice(dot + 1 + prefix.length).replace(/^_+/, '')}`;
   };
 
+  const aliases = (id: string): string[] => {
+    const entry = entries.get(id);
+    const domain = id.split('.')[0];
+    const integrationName = registry && id.split('.')[1]?.replace(/^idm_heatpump_/, '');
+    return [id, canonicalId(id), ...(integrationName ? [`${domain}.${integrationName}`] : []), ...[entry?.original_name, entry?.translation_key, entry?.unique_id]
+      .filter((name): name is string => !!name)
+      .map((name) => `${domain}.${name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_')}`)];
+  };
   for (const pattern of patterns) {
     if (typeof pattern === 'string') {
-      const direct = entityIds.find((id) => id === pattern || canonicalId(id) === pattern)
-        || entityIds.find((id) => id.includes(pattern) || canonicalId(id).includes(pattern));
+      const direct = entityIds.find((id) => aliases(id).some((alias) => alias === pattern))
+        || entityIds.find((id) => aliases(id).some((alias) => alias.includes(pattern)));
       if (direct) return direct;
     } else {
-      const match = entityIds.find((id) => pattern.test(id) || pattern.test(canonicalId(id)));
+      const match = entityIds.find((id) => aliases(id).some((alias) => pattern.test(alias)));
       if (match) return match;
     }
   }
@@ -100,11 +111,12 @@ const findMatchingEntity = findEntity;
 /**
  * Discovers and parses all IDM system states and topology
  */
-export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): DiscoveredSystemData {
+export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig, integrationEntities?: IntegrationEntity[]): DiscoveredSystemData {
   const manual = config.entities || {};
   const prefix = config.entity_prefix?.trim().replace(/^[^.]*\./, '');
+  const registry = config.integration_entry ? (integrationEntities || []) : undefined;
   const findEntity = (ha: HomeAssistant, entity: string | undefined, patterns: (string | RegExp)[]) =>
-    findMatchingEntity(ha, entity, patterns, prefix);
+    findMatchingEntity(ha, entity, patterns, prefix, registry);
 
   // Core Heat Pump Entities
   const flowTempId = findEntity(hass, manual.flow_temp, [
@@ -141,7 +153,7 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
   const fanPatterns = [
     /^(fan|binary_sensor|sensor|switch)\.(idm_|warmepumpe_|heatpump_|heat_pump_).*(ventilator|luefter|luftungsventilator|fan)(_|$)/i,
   ];
-  if (prefix) {
+  if (prefix || registry) {
     fanPatterns.push(/^(fan|binary_sensor|sensor|switch)\..*(ventilator|luefter|luftungsventilator|fan)(_|$)/i);
   }
   const fanId = findEntity(hass, manual.fan, fanPatterns);
@@ -166,11 +178,12 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
 
   const operatingModeId = findEntity(hass, manual.operating_mode, [
     'select.idm_warmepumpe_xero_systembetriebsart',
-    /select\.(idm_)?.*(system)?betriebsart/i,
-    /select\.(idm_)?.*betriebsart/i,
-    /sensor\.(idm_)?.*(system)?betriebsart(_wp)?/i,
-    /sensor\.(idm_)?.*betriebsart(_wp)?/i,
+    /select\.(idm_)?.*systembetriebsart/i,
+    /select\.(idm_)?.*betriebsart_wp/i,
+    /sensor\.(idm_)?.*systembetriebsart/i,
+    /sensor\.(idm_)?.*betriebsart_wp/i,
     'sensor.idm_warmepumpe_xero_betriebsart_wp',
+    ...(!registry ? [/select\.(idm_)?.*(?<!raum)betriebsart/i, /sensor\.(idm_)?.*(?<!raum)betriebsart/i] : []),
   ]);
 
   // DHW (Warmwasser)
@@ -288,7 +301,7 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
   ]);
 
   const heaterPowerId = findEntity(hass, manual.electric_heater_power, [
-    /sensor\.(zusatzwarmeerzeuger_)?e_heizstab_leistung/i,
+    /sensor\..*e_heizstab_leistung(?:$|_(?!vorgabe))/i,
     /sensor\.(idm_)?.*electric_heater/i,
     'sensor.zusatzwarmeerzeuger_e_heizstab_leistung',
   ]);
@@ -390,12 +403,14 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
   const rooms: RoomZoneState[] = [];
   const roomEntityCandidates = config.room_entities !== undefined
     ? config.room_entities
-    : Object.keys(hass?.states || {}).filter(
+    : (registry ? registry.map((entry) => entry.entity_id) : Object.keys(hass?.states || {})).filter(
         (id) => {
           const [domain, objectId] = id.split('.');
           if (prefix && !objectId?.startsWith(prefix)) return false;
           const name = prefix ? objectId.slice(prefix.length).replace(/^_+/, '') : objectId;
-          return (domain === 'climate' && (name.startsWith('zonenmodul_') || name.startsWith('idm_zone_')))
+          const entry = registry?.find((item) => item.entity_id === id);
+          const identity = `${name} ${entry?.original_name || ''} ${entry?.translation_key || ''} ${entry?.unique_id || ''}`;
+          return (domain === 'climate' && (/zonenmodul.*raum|zone[_ ]\d+[_ ]raum|idm_zone_|climate_zm\d+_room\d+/i.test(identity) || name.startsWith('zonenmodul_')))
             || (domain === 'sensor' && name.startsWith('zonenmodul_raum_'));
         }
       );
@@ -418,8 +433,16 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
     if (humidity === undefined) {
       const roomSlug = entityId.replace(/^(climate|sensor)\./, '');
       const lookupSlug = lookupName.toLowerCase().replace(/\s+/g, '_');
-      const humiditySensorId = Object.keys(hass?.states || {}).find(
+      const roomDevice = registry?.find((entry) => entry.entity_id === entityId)?.device_id;
+      const sameDevice = roomDevice && registry?.filter((entry) =>
+        entry.device_id === roomDevice && entry.entity_id.startsWith('sensor.') &&
+        /feucht|humidity/i.test(`${entry.entity_id} ${entry.original_name || ''} ${entry.translation_key || ''} ${entry.unique_id || ''}`) &&
+        !!hass.states[entry.entity_id]
+      );
+      const candidates = registry ? registry.map((entry) => entry.entity_id) : Object.keys(hass?.states || {});
+      const humiditySensorId = (sameDevice && sameDevice.length === 1 ? sameDevice[0].entity_id : undefined) || candidates.find(
         (id) => (id.includes(roomSlug) || (lookupSlug && id.includes(lookupSlug))) &&
+                (!prefix || id.split('.')[1]?.startsWith(prefix)) &&
                 (id.includes('feuchtigkeit') || id.includes('humidity') || id.includes('feuchte'))
       );
       if (humiditySensorId) {
@@ -456,9 +479,10 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
 
   // Determine detected integration
   let detectedIntegration: 'xerolux' | 'kodebach' | 'manual' | 'generic' = 'generic';
-  if (flowTempId?.includes('xero') || Object.keys(hass?.states || {}).some((k) => k.includes('idm_warmepumpe_xero'))) {
+  const detectedIds = registry ? registry.map((entry) => entry.entity_id) : Object.keys(hass?.states || {});
+  if (flowTempId?.includes('xero') || detectedIds.some((k) => k.includes('idm_warmepumpe_xero'))) {
     detectedIntegration = 'xerolux';
-  } else if (Object.keys(hass?.states || {}).some((k) => k.includes('idm_heatpump'))) {
+  } else if (detectedIds.some((k) => k.includes('idm_heatpump'))) {
     detectedIntegration = 'kodebach';
   } else if (config.entities && Object.keys(config.entities).length > 0) {
     detectedIntegration = 'manual';

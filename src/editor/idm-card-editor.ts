@@ -4,6 +4,7 @@ import { HomeAssistant, LovelaceCardEditor, fireEvent } from 'custom-card-helper
 import { IdmCardConfig } from '../types';
 import { localize } from '../localize/localize';
 import { discoverSystemData } from '../discovery';
+import { IntegrationEntry, IntegrationRegistry } from '../integration-registry';
 import { compactKeys, expertKeys, orderedKeys, orderedMetrics } from '../components/energy-bar';
 
 @customElement('idm-heatpump-card-editor')
@@ -12,6 +13,42 @@ export class IdmHeatpumpCardEditor extends LitElement implements LovelaceCardEdi
   @state() private _config!: IdmCardConfig;
   @state() private _roomToAdd = '';
   @state() private _roomError = '';
+  @state() private _energyToAdd = '';
+  @state() private _energyError = '';
+  @state() private _integrations?: IntegrationEntry[];
+  @state() private _integrationError = '';
+  private _entriesConnection?: HomeAssistant['connection'];
+  private _entriesGeneration = 0;
+  private readonly _registry = new IntegrationRegistry(() => this.requestUpdate());
+
+  public connectedCallback(): void {
+    super.connectedCallback();
+    this.requestUpdate();
+  }
+
+  public disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this._registry.disconnect();
+    this._entriesGeneration++;
+    this._entriesConnection = undefined;
+  }
+
+  private async _loadIntegrations(): Promise<void> {
+    const connection = this.hass.connection;
+    this._entriesConnection = connection;
+    this._integrations = undefined;
+    this._integrationError = '';
+    const generation = ++this._entriesGeneration;
+    try {
+      const entries = await this.hass.callWS<IntegrationEntry[]>({ type: 'config_entries/get', domain: 'idm_heatpump' });
+      if (generation !== this._entriesGeneration) return;
+      this._integrations = entries;
+    } catch (error) {
+      if (generation !== this._entriesGeneration) return;
+      console.error('IDM integration lookup failed:', error);
+      this._integrationError = localize('integration.entries_error');
+    }
+  }
 
   public setConfig(config: IdmCardConfig): void {
     this._config = config;
@@ -28,14 +65,19 @@ export class IdmHeatpumpCardEditor extends LitElement implements LovelaceCardEdi
       { id: 'expert', label: localize('views.expert') },
     ];
 
+    if (this._entriesConnection !== this.hass.connection) void this._loadIntegrations();
+    this._registry.update(this.hass, this._config.integration_entry);
     const entities = this._config.entities || {};
-    const rooms = discoverSystemData(this.hass, this._config).rooms;
+    const rooms = discoverSystemData(this.hass, this._config, this._registry.entities).rooms;
     const roomIds = this._config.room_entities ?? rooms.map((room) => room.entity_id);
-    const metricOrder = orderedMetrics(this._config.metric_order);
+    const metricOrder = orderedMetrics(this._config.metric_order, this._config.energy_entities);
     const metricLabels: Record<string, string> = {
       cop: 'COP', thermal: 'Thermische Leistung', heat_today: 'Wärme heute',
       heating: 'Heizanteil', cooling: 'Kühlanteil', dhw: 'Warmwasseranteil', defrost: 'Abtauanteil',
     };
+    for (const item of this._config.energy_entities || []) {
+      metricLabels[`entity:${item.entity}`] = item.name?.trim() || this.hass.states[item.entity]?.attributes.friendly_name || item.entity;
+    }
     const compactOrder = orderedKeys(compactKeys, this._config.compact_order);
     const compactLabels: Record<string, string> = {
       flow: 'Vorlauf', return: 'Rücklauf', cop: 'COP', thermal: 'Thermische Leistung',
@@ -70,6 +112,26 @@ export class IdmHeatpumpCardEditor extends LitElement implements LovelaceCardEdi
             <option value="dark">Dunkel</option>
             <option value="light">Hell</option>
           </select>
+        </div>
+
+        <div class="editor-row">
+          <label class="editor-label" for="idm-integration">${localize('integration.label')}</label>
+          <select id="idm-integration" class="editor-select" .value="${this._config.integration_entry || ''}"
+            .configValue="${'integration_entry'}" @change="${this._valueChanged}">
+            <option value="" ?selected="${!this._config.integration_entry}">${localize('integration.automatic')}</option>
+            ${this._config.integration_entry && !this._integrations?.some((entry) => entry.entry_id === this._config.integration_entry)
+              ? html`<option value="${this._config.integration_entry}" selected>${this._config.integration_entry}</option>` : ''}
+            ${this._integrations?.map((entry) => html`<option value="${entry.entry_id}" ?selected="${entry.entry_id === this._config.integration_entry}">${entry.title} (${entry.entry_id})</option>`)}
+          </select>
+          <p class="editor-help-text">${localize('integration.help')}</p>
+          ${this._integrationError ? html`<p class="editor-error" role="alert">${this._integrationError}
+            <button type="button" @click="${() => this._loadIntegrations()}">${localize('integration.retry')}</button></p>` : ''}
+          ${this._config.integration_entry && this._registry.error ? html`<p class="editor-error" role="alert">${this._registry.error}
+            <button type="button" @click="${() => this._registry.retry()}">${localize('integration.retry')}</button></p>` : ''}
+          ${this._config.integration_entry && !this._registry.error && !this._registry.entities
+            ? html`<p class="editor-help-text">${localize('integration.loading')}</p>` : ''}
+          ${this._config.integration_entry && this._registry.entities?.length === 0
+            ? html`<p class="editor-error" role="alert">${localize('integration.empty')}</p>` : ''}
         </div>
 
         <div class="editor-row">
@@ -152,6 +214,20 @@ export class IdmHeatpumpCardEditor extends LitElement implements LovelaceCardEdi
             </label>
           `)}
         </div>
+        ${([
+          ['show_dhw', 'Warmwasserspeicher in Hydraulik'],
+          ['show_heating_circuit', 'Heizkreis in Hydraulik'],
+        ] as const).map(([field, label]) => html`
+          <label class="editor-row"><span class="editor-label">${label}</span>
+            <select class="editor-select" .value="${this._config[field] === undefined ? 'auto' : String(this._config[field])}"
+              @change="${(event: Event) => this._setHydraulicVisibility(field, (event.target as HTMLSelectElement).value)}">
+              <option value="auto" ?selected="${this._config[field] === undefined}">Automatisch nach Entitäten</option>
+              <option value="true" ?selected="${this._config[field] === true}">Immer anzeigen</option>
+              <option value="false" ?selected="${this._config[field] === false}">Ausblenden</option>
+            </select>
+          </label>
+        `)}
+        <p class="editor-help-text">Die Hydraulik ist ein vereinfachtes Schema, kein Abbild der tatsächlichen Verrohrung. Fehlende Entitäten beweisen nicht, dass eine Komponente fehlt; die Auswahl kann manuell angepasst werden.</p>
 
         <div class="editor-section-header">Räume und Reihenfolge</div>
         <p class="editor-help-text">Räume auswählen, umbenennen und mit den Pfeilen sortieren. Änderungen gelten nur für diese Karte.</p>
@@ -178,19 +254,40 @@ export class IdmHeatpumpCardEditor extends LitElement implements LovelaceCardEdi
         ${this._roomError ? html`<p class="editor-error" role="alert">${this._roomError}</p>` : ''}
         <button type="button" @click="${this._resetRooms}">Automatische Raumerkennung wiederherstellen</button>
 
-        <div class="editor-section-header">Reihenfolge der Energiekacheln</div>
+        <div class="editor-section-header">Energiekacheln unter der Hydraulik</div>
+        <p class="editor-help-text">Kacheln ein- oder ausblenden, sortieren und beliebige Entitäten ergänzen. Auch Takte und Laufzeiten sind möglich.</p>
         ${metricOrder.map((key, index) => html`
           <div class="editor-order-row">
-            <span class="editor-room">${metricLabels[key]}</span>
+            <label class="editor-room"><span>
+              <input type="checkbox" .checked="${!this._config.hidden_metrics?.includes(key)}"
+                @change="${(event: Event) => this._setTileVisibility('hidden_metrics', key, (event.target as HTMLInputElement).checked)}" />
+              ${metricLabels[key]}
+            </span>
+            ${key.startsWith('entity:') ? html`<input class="editor-input" aria-label="Anzeigename für ${key.slice(7)}"
+              placeholder="${key.slice(7)}" .value="${this._config.energy_entities?.find((item) => item.entity === key.slice(7))?.name || ''}"
+              @change="${(event: Event) => this._setEnergyName(key.slice(7), (event.target as HTMLInputElement).value)}" />` : ''}
+            </label>
             <button type="button" aria-label="${metricLabels[key]} nach oben" ?disabled="${index === 0}" @click="${() => this._moveMetric(metricOrder, index, -1)}">↑</button>
             <button type="button" aria-label="${metricLabels[key]} nach unten" ?disabled="${index === metricOrder.length - 1}" @click="${() => this._moveMetric(metricOrder, index, 1)}">↓</button>
+            ${key.startsWith('entity:') ? html`<button type="button" aria-label="${metricLabels[key]} entfernen"
+              @click="${() => this._removeEnergyEntity(key.slice(7))}">×</button>` : ''}
           </div>
         `)}
+        <div class="editor-order-row">
+          <input class="editor-input editor-room" list="idm-energy-entities" placeholder="sensor.takte oder sensor.laufzeit"
+            .value="${this._energyToAdd}" @input="${(event: Event) => { this._energyToAdd = (event.target as HTMLInputElement).value; this._energyError = ''; }}" />
+          <datalist id="idm-energy-entities">
+            ${Object.keys(this.hass.states).map((id) => html`<option value="${id}"></option>`)}
+          </datalist>
+          <button type="button" @click="${this._addEnergyEntity}">Hinzufügen</button>
+        </div>
+        ${this._energyError ? html`<p class="editor-error" role="alert">${this._energyError}</p>` : ''}
 
-        <div class="editor-section-header">Reihenfolge der Kompaktkacheln</div>
+        <div class="editor-section-header">Kompaktkacheln</div>
         ${compactOrder.map((key, index) => html`
           <div class="editor-order-row">
-            <span class="editor-room">${compactLabels[key]}</span>
+            <label class="editor-room"><span><input type="checkbox" .checked="${!this._config.hidden_compact?.includes(key)}"
+              @change="${(event: Event) => this._setTileVisibility('hidden_compact', key, (event.target as HTMLInputElement).checked)}" /> ${compactLabels[key]}</span></label>
             <button type="button" aria-label="Kompakt ${compactLabels[key]} nach oben" ?disabled="${index === 0}"
               @click="${() => this._moveTile('compact_order', compactOrder, index, -1)}">↑</button>
             <button type="button" aria-label="Kompakt ${compactLabels[key]} nach unten" ?disabled="${index === compactOrder.length - 1}"
@@ -198,10 +295,11 @@ export class IdmHeatpumpCardEditor extends LitElement implements LovelaceCardEdi
           </div>
         `)}
 
-        <div class="editor-section-header">Reihenfolge der Diagnosekacheln</div>
+        <div class="editor-section-header">Diagnosekacheln</div>
         ${expertOrder.map((key, index) => html`
           <div class="editor-order-row">
-            <span class="editor-room">${expertLabels[key]}</span>
+            <label class="editor-room"><span><input type="checkbox" .checked="${!this._config.hidden_expert?.includes(key)}"
+              @change="${(event: Event) => this._setTileVisibility('hidden_expert', key, (event.target as HTMLInputElement).checked)}" /> ${expertLabels[key]}</span></label>
             <button type="button" aria-label="Diagnose ${expertLabels[key]} nach oben" ?disabled="${index === 0}"
               @click="${() => this._moveTile('expert_order', expertOrder, index, -1)}">↑</button>
             <button type="button" aria-label="Diagnose ${expertLabels[key]} nach unten" ?disabled="${index === expertOrder.length - 1}"
@@ -422,6 +520,57 @@ export class IdmHeatpumpCardEditor extends LitElement implements LovelaceCardEdi
 
   private _moveMetric(order: string[], index: number, direction: number): void {
     this._moveTile('metric_order', order, index, direction);
+  }
+
+  private _setTileVisibility(field: 'hidden_metrics' | 'hidden_compact' | 'hidden_expert', key: string, visible: boolean): void {
+    const hidden = (this._config[field] || []).filter((item) => item !== key);
+    if (!visible) hidden.push(key);
+    this._config = { ...this._config, [field]: hidden };
+    fireEvent(this, 'config-changed', { config: this._config });
+  }
+
+  private _setHydraulicVisibility(field: 'show_dhw' | 'show_heating_circuit', value: string): void {
+    const config = { ...this._config };
+    if (value === 'auto') delete config[field];
+    else config[field] = value === 'true';
+    this._config = config;
+    fireEvent(this, 'config-changed', { config });
+  }
+
+  private _addEnergyEntity(): void {
+    const id = this._energyToAdd.trim();
+    if (!this.hass.states[id]) {
+      this._energyError = 'Bitte eine vorhandene Entität auswählen.';
+      return;
+    }
+    if (this._config.energy_entities?.some((item) => item.entity === id)) {
+      this._energyError = 'Diese Entität ist bereits in der Energieleiste.';
+      return;
+    }
+    this._config = { ...this._config, energy_entities: [...(this._config.energy_entities || []), { entity: id }] };
+    this._energyToAdd = '';
+    this._energyError = '';
+    fireEvent(this, 'config-changed', { config: this._config });
+  }
+
+  private _removeEnergyEntity(id: string): void {
+    const key = `entity:${id}`;
+    this._config = {
+      ...this._config,
+      energy_entities: (this._config.energy_entities || []).filter((item) => item.entity !== id),
+      metric_order: this._config.metric_order?.filter((item) => item !== key),
+      hidden_metrics: this._config.hidden_metrics?.filter((item) => item !== key),
+    };
+    fireEvent(this, 'config-changed', { config: this._config });
+  }
+
+  private _setEnergyName(id: string, name: string): void {
+    this._config = {
+      ...this._config,
+      energy_entities: (this._config.energy_entities || []).map((item) =>
+        item.entity === id ? { ...item, name: name.trim() || undefined } : item),
+    };
+    fireEvent(this, 'config-changed', { config: this._config });
   }
 
   private _moveTile(field: 'metric_order' | 'compact_order' | 'expert_order', order: string[], index: number, direction: number): void {

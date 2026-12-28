@@ -77,6 +77,7 @@ export interface IdmCardConfig extends LovelaceCardConfig {
   view?: CardViewMode;
   theme?: CardThemeMode;
   device?: string; // 'auto' or specific device ID/prefix
+  integration_entry?: string;
   entity_prefix?: string;
   show_rooms?: boolean;
   show_pv?: boolean;
@@ -84,6 +85,8 @@ export interface IdmCardConfig extends LovelaceCardConfig {
   show_animation?: boolean;
   show_header?: boolean;
   show_energy_bar?: boolean;
+  show_dhw?: boolean;
+  show_heating_circuit?: boolean;
   show_pump_m15?: boolean;
   show_pump_m73?: boolean;
   show_pump_m64?: boolean;
@@ -95,6 +98,10 @@ export interface IdmCardConfig extends LovelaceCardConfig {
   metric_order?: string[];
   compact_order?: string[];
   expert_order?: string[];
+  hidden_metrics?: string[];
+  hidden_compact?: string[];
+  hidden_expert?: string[];
+  energy_entities?: { entity: string; name?: string }[];
 }
 
 export interface RoomZoneState {

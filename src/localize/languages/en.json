@@ -61,6 +61,15 @@
     "high_pressure": "High Pressure",
     "low_pressure": "Low Pressure"
   },
+  "integration": {
+    "label": "IDM integration",
+    "automatic": "Automatic (all integrations)",
+    "help": "Optionally select an entry to discover only its active entities. Manual mappings remain independent.",
+    "loading": "Loading IDM entities …",
+    "entries_error": "Unable to load IDM integrations.",
+    "empty": "No active entities were found for this integration entry. Check the selection and integration.",
+    "retry": "Retry"
+  },
   "editor": {
     "general": "General",
     "entities": "Manual Entities",

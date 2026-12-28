@@ -20,6 +20,7 @@ A modern, SCADA-grade Home Assistant Lovelace custom card tailored specifically 
   - Automatically identifies entities from the [Xerolux IDM Integration](https://github.com/Xerolux/idm-heatpump-hass) (`sensor.idm_warmepumpe_xero_*`, `water_heater.warmwasser_*`, `climate.zonenmodul_*`).
   - Native support for [Kodebach IDM Integration](https://github.com/kodebach/hacs-idm-heatpump) (`sensor.idm_*`).
   - Fallback manual entity override via visual editor or YAML.
+  - Optionally select an IDM integration instance to discover its enabled entities across all its devices, including zone modules.
 - **🎨 Glassmorphism & Modern HA Design**:
   - Translucent blur backdrops, sleek glowing accents, and vector SVG graphics.
   - Home Assistant theme plus selectable glass, dark, and light variants.
@@ -30,6 +31,7 @@ A modern, SCADA-grade Home Assistant Lovelace custom card tailored specifically 
     - `Warm (40°C)`: `#FFA500`
     - `Hot (>= 55°C)`: `#FF4D4D`
   - **Animated Pumps**: Rotating impellers and pulsing glow when active (Quellenpumpe M15, Ladepumpe M73, Zirkulationspumpe M64).
+  - The diagram is schematic, not an automatically inferred plumbing plan. Available entities determine whether the tank, heating circuit, and pumps are displayed; the tank and circuit can also be forced on or off.
   - **Compressor Visuals**: Rotating inverter symbol with electrical pulse wave effects when `verdichter_1` is active.
   - **Immersion Heater (E-Heizstab)**: Glowing thermal coil when supplementary heater is active.
   - **Domestic Hot Water Cylinder**: Stratified vertical temperature gradient (Top & Bottom) with charging wave effect.
@@ -124,6 +126,26 @@ show_rooms: true
 
 ### 5. Renamed entities, rooms and display
 
+Select **IDM-Integration** in the visual editor to restrict automatic discovery to
+one `idm_heatpump` integration entry. This is especially useful with multiple
+installations. The selection is stored as the Home Assistant config entry ID:
+
+```yaml
+type: custom:idm-heatpump-card
+integration_entry: 0123456789abcdef0123456789abcdef
+```
+
+The card reads the Home Assistant entity registry, automatically refreshing when
+entities are added, renamed, enabled or disabled. Only enabled entities belonging
+to that entry are considered, across all its devices. A missing entry or registry
+error is displayed rather than falling back to another installation. Entities
+without a current state cannot provide values. Automatic mapping covers the
+functions shown by the card, not every entity exposed by the integration: it uses
+entity IDs and available original names, translation keys and unique IDs, so
+unrecognized or ambiguously named functions still need manual mapping. The
+climate entity represents each room; humidity can also be found on the same
+device. Explicit entity and room selections may refer to other integrations.
+
 The editor can add existing `climate` or `sensor` entities as rooms, change their
 display names, and reorder them and the energy, compact and diagnostics tiles using the arrow buttons.
 These settings are saved with the card; they do not rename Home Assistant entities.
@@ -132,8 +154,8 @@ Raumerkennung wiederherstellen** to discover new matching rooms automatically ag
 
 For entities renamed with a common object-ID prefix, set `entity_prefix` to that
 prefix (without the domain). Automatic discovery then searches only matching
-entities and also tries the name with the prefix removed. This is not an
-integration-registry lookup: it cannot recover arbitrarily renamed entities.
+entities and also tries the name with the prefix removed. When combined with an
+integration selection, both restrictions apply to automatic discovery.
 Map those explicitly, including entities outside the prefix, in the editor or YAML.
 An explicitly configured but missing entity is not silently replaced by another.
 
@@ -168,6 +190,36 @@ a `switch` or `button` entity. The graphic scrolls horizontally in narrow cards.
 Power sensors with `W` or `kW` units are converted for display; power sensors
 without a unit are assumed to report kW, except the immersion heater (W).
 Only actual daily energy and percentage sensors are shown as such.
+
+### 6. Energy tiles and schematic modules
+
+The energy section is the tile row directly below the hydraulic graphic. In the
+editor, toggle and reorder its built-in tiles and add any existing entity (for
+example compressor cycles or operating hours). Added tiles use the entity state,
+unit and friendly name; the name is optionally editable and clicking a tile opens
+its Home Assistant details. Explicitly added entities can belong to any
+integration. Unavailable or missing entities display `--`.
+
+The editor also controls visibility and order of compact and diagnostics tiles.
+When no COP entity exists, COP is omitted from all views. The tank and heating
+circuit in the graphic default to automatic display based on available entities,
+but can be forced visible or hidden. An absent or hidden pump is omitted; the
+remaining connection is schematic only. Entity presence does **not** establish
+the actual installation, flow paths or whether a pump is physically absent.
+
+```yaml
+type: custom:idm-heatpump-card
+hidden_metrics: [cop, heating]
+hidden_compact: [cop]
+hidden_expert: [pumps]
+energy_entities:
+  - entity: sensor.idm_verdichter_schaltzyklen
+    name: Verdichtertakte
+  - entity: sensor.idm_verdichter_laufzeit
+metric_order: [thermal, 'entity:sensor.idm_verdichter_schaltzyklen', 'entity:sensor.idm_verdichter_laufzeit']
+show_dhw: true                 # omit for automatic; false hides the module
+show_heating_circuit: false   # omit for automatic
+```
 
 ---
 

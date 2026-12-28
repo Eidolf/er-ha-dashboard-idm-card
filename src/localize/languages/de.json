@@ -61,6 +61,15 @@
     "high_pressure": "Hochdruck",
     "low_pressure": "Niederdruck"
   },
+  "integration": {
+    "label": "IDM-Integration",
+    "automatic": "Automatisch (ohne Integrationseinschränkung)",
+    "help": "Optional: Eintrag auswählen, um automatisch nur dessen aktive Entitäten zu durchsuchen. Manuelle Zuordnungen bleiben unabhängig.",
+    "loading": "IDM-Entitäten werden geladen …",
+    "entries_error": "IDM-Integrationen konnten nicht geladen werden.",
+    "empty": "Für diesen Integrationseintrag wurden keine aktiven Entitäten gefunden. Auswahl und Integration prüfen.",
+    "retry": "Erneut versuchen"
+  },
   "editor": {
     "general": "Allgemein",
     "entities": "Manuelle Entitäten",

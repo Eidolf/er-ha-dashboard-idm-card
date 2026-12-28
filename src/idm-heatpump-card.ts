@@ -3,6 +3,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { HomeAssistant, LovelaceCard, LovelaceCardEditor, fireEvent } from 'custom-card-helpers';
 import { CardViewMode, IdmCardConfig, DiscoveredSystemData } from './types';
 import { discoverSystemData } from './discovery';
+import { IntegrationRegistry } from './integration-registry';
 import { cardStyles } from './styles/card-styles';
 import { renderScadaHydraulics } from './components/scada-hydraulics';
 import { renderCompactView } from './components/compact-view';
@@ -35,6 +36,17 @@ export class IdmHeatpumpCard extends LitElement implements LovelaceCard {
   @state() private _config!: IdmCardConfig;
   @state() private _activeView: CardViewMode = 'system';
   @state() private _actionError = '';
+  private readonly _registry = new IntegrationRegistry(() => this.requestUpdate());
+
+  public disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this._registry.disconnect();
+  }
+
+  public connectedCallback(): void {
+    super.connectedCallback();
+    this.requestUpdate();
+  }
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
     return document.createElement('idm-heatpump-card-editor') as LovelaceCardEditor;
@@ -81,7 +93,15 @@ export class IdmHeatpumpCard extends LitElement implements LovelaceCard {
       return html``;
     }
 
-    const data = discoverSystemData(this.hass, this._config);
+    this._registry.update(this.hass, this._config.integration_entry);
+    if (this._config.integration_entry && (this._registry.error || !this._registry.entities)) {
+      return html`<ha-card><div class="card-container" role="status">
+        ${this._registry.error || localize('integration.loading')}
+        ${this._registry.error ? html`<button @click="${() => this._registry.retry()}">${localize('integration.retry')}</button>` : ''}
+      </div></ha-card>`;
+    }
+
+    const data = discoverSystemData(this.hass, this._config, this._registry.entities);
 
     // Determine status badge class & label
     let statusClass = 'idle';
@@ -101,6 +121,8 @@ export class IdmHeatpumpCard extends LitElement implements LovelaceCard {
     return html`
       <ha-card data-theme="${this._config.theme || 'auto'}" data-animations="${this._config.show_animation === false ? 'off' : 'on'}">
         <div class="card-container">
+          ${this._config.integration_entry && this._registry.entities?.length === 0
+            ? html`<div class="action-error" role="alert">${localize('integration.empty')}</div>` : ''}
           <!-- Header -->
           ${this._config.show_header !== false
             ? html`
@@ -185,7 +207,7 @@ export class IdmHeatpumpCard extends LitElement implements LovelaceCard {
       default:
         return html`
           ${renderScadaHydraulics(data, this._config, handleEntity, handleToggle)}
-          ${renderEnergyBar(data, this._config, handleEntity)}
+          ${renderEnergyBar(data, this._config, this.hass, handleEntity)}
           ${this._config.show_rooms !== false
             ? renderRoomsGrid(data.rooms, this.hass, (entityId) => this._handleEntityClick(entityId))
             : ''}

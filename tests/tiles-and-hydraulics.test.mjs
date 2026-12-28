@@ -1,0 +1,94 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import ts from 'typescript';
+
+async function load(path) {
+  const source = await readFile(new URL(path, import.meta.url), 'utf8');
+  const compiled = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+  }).outputText.replace(/^import .*;\s*$/gm, '');
+  const helpers = `
+    const html = (strings, ...values) => ({ strings, values });
+    const svg = html;
+    const localize = (key) => key;
+    const compactKeys = ['flow', 'return', 'cop', 'thermal', 'dhw', 'outdoor'];
+    const expertKeys = ['circuit', 'pumps', 'dhw', 'system'];
+    const orderedKeys = (keys, order) => [...new Set([...(order || []).filter(key => keys.includes(key)), ...keys])];
+  `;
+  // energy-bar defines the same ordering helpers itself.
+  const prefix = path.includes('energy-bar')
+    ? `const html = (strings, ...values) => ({ strings, values }); const localize = key => key;`
+    : helpers;
+  return import(`data:text/javascript;base64,${Buffer.from(prefix + compiled).toString('base64')}`);
+}
+
+function text(value) {
+  if (Array.isArray(value)) return value.map(text).join('');
+  if (value?.strings) return value.strings.map((part, index) => part + text(value.values[index])).join('');
+  return typeof value === 'string' || typeof value === 'number' ? String(value) : '';
+}
+
+const { discoverSystemData } = await load('../src/discovery.ts');
+const { renderEnergyBar } = await load('../src/components/energy-bar.ts');
+const { renderCompactView } = await load('../src/components/compact-view.ts');
+const { renderExpertView } = await load('../src/components/expert-view.ts');
+const { renderScadaHydraulics } = await load('../src/components/scada-hydraulics.ts');
+
+const state = (value, attributes = {}) => ({ state: value, attributes });
+const baseConfig = { type: 'custom:idm-heatpump-card' };
+const click = () => {};
+
+test('energy tiles support custom entities, visibility, ordering, names and unavailable states', () => {
+  const hass = { states: {
+    'sensor.idm_cop_momentan': state('4'),
+    'sensor.idm_heizen_prozent': state('60'),
+    'sensor.cycles': state('123', { friendly_name: 'Cycles', unit_of_measurement: 'cycles' }),
+    'sensor.hours': state('unavailable', { friendly_name: 'Hours', unit_of_measurement: 'h' }),
+  } };
+  const config = {
+    ...baseConfig,
+    hidden_metrics: ['cop', 'heating'],
+    energy_entities: [{ entity: 'sensor.cycles', name: 'Takte' }, { entity: 'sensor.hours' }, { entity: 'sensor.missing' }],
+    metric_order: ['entity:sensor.hours', 'entity:sensor.cycles'],
+  };
+  const result = text(renderEnergyBar(discoverSystemData(hass, config), config, hass, click));
+  assert.doesNotMatch(result, /common\.cop|metrics\.heating_hours/);
+  assert.match(result, /Takte/);
+  assert.match(result, /123 cycles/);
+  assert.match(result, /Hours/);
+  assert.match(result, /sensor\.missing/);
+  assert.match(result, /--/);
+  assert.ok(result.indexOf('Hours') < result.indexOf('Takte'));
+});
+
+test('compact and diagnostics cards can be hidden and missing COP is omitted throughout', () => {
+  const hass = { states: { 'sensor.idm_warmepumpe_vorlauf': state('35') } };
+  const config = { ...baseConfig, hidden_compact: ['flow'], hidden_expert: ['pumps'] };
+  const data = discoverSystemData(hass, config);
+  assert.doesNotMatch(text(renderCompactView(data, config, click)), /Vorlauftemperatur|Momentan-COP/);
+  const expert = text(renderExpertView(data, config, click));
+  assert.doesNotMatch(expert, /Pumpen & Hydraulik|Momentan-COP/);
+  assert.doesNotMatch(text(renderScadaHydraulics(data, config, click)), />COP</);
+});
+
+test('schematic modules and connections follow available entities and explicit overrides', () => {
+  const hass = { states: {
+    'sensor.idm_warmepumpe_vorlauf': state('35'),
+    'sensor.warmwasser_warmwasser_oben': state('50'),
+    'sensor.idm_ladepumpe_m73': state('on'),
+  } };
+  const data = discoverSystemData(hass, baseConfig);
+  const full = text(renderScadaHydraulics(data, baseConfig, click));
+  assert.match(full, /id="dhw-tank"/);
+  assert.match(full, /id="heating-circuit-a"/);
+  assert.match(full, /id="pump-m73"[\s\S]*translate\(390, 100\)/);
+  const noPump = text(renderScadaHydraulics(data, { ...baseConfig, show_pump_m73: false }, click));
+  assert.doesNotMatch(noPump, /id="pump-m73"/);
+  assert.match(noPump, /M 390 110 L 390 90/);
+  const hidden = text(renderScadaHydraulics(data, { ...baseConfig, show_dhw: false, show_heating_circuit: false }, click));
+  assert.doesNotMatch(hidden, /id="dhw-tank"|id="heating-circuit-a"|M 390 110 L 390 90|M 520 160 L 680 160/);
+  const empty = discoverSystemData({ states: {} }, baseConfig);
+  assert.doesNotMatch(text(renderScadaHydraulics(empty, baseConfig, click)), /id="dhw-tank"|id="heating-circuit-a"/);
+  assert.match(text(renderScadaHydraulics(empty, { ...baseConfig, show_dhw: true }, click)), /id="dhw-tank"/);
+});
