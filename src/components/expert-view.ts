@@ -12,7 +12,7 @@ export function renderExpertView(
   return html`
     <div class="expert-grid">
       <!-- Thermodynamic Circuit -->
-      <div class="expert-card" style="order: ${order.indexOf('circuit')}">
+      ${!config.hidden_expert?.includes('circuit') ? html`<div class="expert-card" style="order: ${order.indexOf('circuit')}">
         <div
           class="expert-card-title clickable"
           @click="${() => onEntityClick(data.entityIds.compressor)}"
@@ -42,13 +42,13 @@ export function renderExpertView(
               : '--'}
           </span>
         </div>
-        <div
+        ${data.entityIds.copCurrent ? html`<div
           class="telemetry-row clickable"
           @click="${() => onEntityClick(data.entityIds.copCurrent)}"
         >
           <span class="telemetry-label">Momentan-COP</span>
           <span class="telemetry-value" style="color: #10b981">${data.copCurrent?.toFixed(2) ?? '--'}</span>
-        </div>
+        </div>` : ''}
         <div
           class="telemetry-row clickable"
           @click="${() => onEntityClick(data.entityIds.thermalPower)}"
@@ -60,10 +60,10 @@ export function renderExpertView(
           <span class="telemetry-label">Elektrische Leistung${data.electricalPowerCalculated ? ' (berechnet)' : ''}</span>
           <span class="telemetry-value">${data.electricalPower?.toFixed(2) ?? '--'} kW</span>
         </div>
-      </div>
+      </div>` : ''}
 
       <!-- Hydraulics & Pumps -->
-      <div class="expert-card" style="order: ${order.indexOf('pumps')}">
+      ${!config.hidden_expert?.includes('pumps') ? html`<div class="expert-card" style="order: ${order.indexOf('pumps')}">
         <div class="expert-card-title">
           <span>Pumpen & Hydraulik</span>
         </div>
@@ -103,10 +103,10 @@ export function renderExpertView(
             ${data.electricHeaterPower !== undefined ? `${data.electricHeaterPower} W` : '--'}
           </span>
         </div>
-      </div>
+      </div>` : ''}
 
       <!-- Hot Water & Heating Circuit -->
-      <div class="expert-card" style="order: ${order.indexOf('dhw')}">
+      ${!config.hidden_expert?.includes('dhw') ? html`<div class="expert-card" style="order: ${order.indexOf('dhw')}">
         <div
           class="expert-card-title clickable"
           @click="${() => onEntityClick(data.entityIds.dhwRequest || data.entityIds.dhwMode)}"
@@ -154,10 +154,10 @@ export function renderExpertView(
           <span class="telemetry-label">HK A Raumtemperatur</span>
           <span class="telemetry-value">${data.hkA.roomTemp?.toFixed(1) ?? '--'}°C</span>
         </div>
-      </div>
+      </div>` : ''}
 
       <!-- System & Diagnostics -->
-      <div class="expert-card" style="order: ${order.indexOf('system')}">
+      ${!config.hidden_expert?.includes('system') ? html`<div class="expert-card" style="order: ${order.indexOf('system')}">
         <div class="expert-card-title">
           <span>System & Integration</span>
           <span style="color: #00d2ff; text-transform: uppercase;">${data.detectedIntegration}</span>
@@ -197,7 +197,7 @@ export function renderExpertView(
           <span class="telemetry-label">Batterie SOC</span>
           <span class="telemetry-value">${data.batterySoc?.toFixed(0) ?? '--'} %</span>
         </div>` : ''}
-      </div>
+      </div>` : ''}
     </div>
   `;
 }

@@ -20,7 +20,7 @@ export function renderCompactView(
     <div class="compact-view">
       <!-- Main Status Row -->
       <div class="quick-stats-bar">
-        <div
+        ${!config.hidden_compact?.includes('flow') ? html`<div
           class="stat-pill clickable"
           style="order: ${order.indexOf('flow')}; border-left: 3px solid ${data.flowTempColor}"
           @click="${() => onEntityClick(data.entityIds.flowTemp)}"
@@ -30,9 +30,9 @@ export function renderCompactView(
           <div class="value-row">
             <span class="value" style="color: ${data.flowTempColor}">${flowStr}</span>
           </div>
-        </div>
+        </div>` : ''}
 
-        <div
+        ${!config.hidden_compact?.includes('return') ? html`<div
           class="stat-pill clickable"
           style="order: ${order.indexOf('return')}; border-left: 3px solid ${data.returnTempColor}"
           @click="${() => onEntityClick(data.entityIds.returnTemp)}"
@@ -42,9 +42,9 @@ export function renderCompactView(
           <div class="value-row">
             <span class="value" style="color: ${data.returnTempColor}">${returnStr}</span>
           </div>
-        </div>
+        </div>` : ''}
 
-        <div
+        ${!config.hidden_compact?.includes('cop') && data.entityIds.copCurrent ? html`<div
           class="stat-pill clickable"
           style="order: ${order.indexOf('cop')}; border-left: 3px solid #10b981"
           @click="${() => onEntityClick(data.entityIds.copCurrent)}"
@@ -54,9 +54,9 @@ export function renderCompactView(
           <div class="value-row">
             <span class="value" style="color: #10b981">${copStr}</span>
           </div>
-        </div>
+        </div>` : ''}
 
-        <div
+        ${!config.hidden_compact?.includes('thermal') ? html`<div
           class="stat-pill clickable"
           style="order: ${order.indexOf('thermal')}; border-left: 3px solid #ffa500"
           @click="${() => onEntityClick(data.entityIds.thermalPower)}"
@@ -66,9 +66,9 @@ export function renderCompactView(
           <div class="value-row">
             <span class="value" style="color: #ffa500">${powerStr}</span>
           </div>
-        </div>
+        </div>` : ''}
 
-        <div
+        ${!config.hidden_compact?.includes('dhw') ? html`<div
           class="stat-pill clickable"
           style="order: ${order.indexOf('dhw')}; border-left: 3px solid ${data.dhwColorTop}"
           @click="${() => onEntityClick(data.entityIds.dhwTempTop)}"
@@ -78,9 +78,9 @@ export function renderCompactView(
           <div class="value-row">
             <span class="value" style="color: ${data.dhwColorTop}">${dhwTopStr}</span>
           </div>
-        </div>
+        </div>` : ''}
 
-        <div
+        ${!config.hidden_compact?.includes('outdoor') ? html`<div
           class="stat-pill clickable"
           style="order: ${order.indexOf('outdoor')}; border-left: 3px solid #00c8ff"
           @click="${() => onEntityClick(data.entityIds.outdoorTemp)}"
@@ -90,7 +90,7 @@ export function renderCompactView(
           <div class="value-row">
             <span class="value" style="color: #00c8ff">${outdoorStr}</span>
           </div>
-        </div>
+        </div>` : ''}
       </div>
 
       <!-- Quick Status Indicators -->

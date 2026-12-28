@@ -17,6 +17,15 @@ export function renderScadaHydraulics(
   const pumpChargeActive = data.pumpChargeM73.active;
   const pumpCircActive = data.pumpCirculationM64.active;
   const heaterActive = data.electricHeaterActive;
+  const showDhw = config.show_dhw ?? !!(
+    data.entityIds.dhwTempTop || data.entityIds.dhwTempBottom || data.entityIds.dhwTargetTemp ||
+    data.entityIds.dhwRequest || data.entityIds.dhwMode || data.entityIds.dhwBoost ||
+    data.entityIds.pumpChargeM73 || data.entityIds.pumpCirculationM64
+  );
+  const showHeatingCircuit = config.show_heating_circuit ?? !!(
+    data.entityIds.hkAFlow || data.entityIds.hkATargetFlow || data.entityIds.hkARoomTemp ||
+    data.entityIds.hkAMode || data.entityIds.flowTemp || data.entityIds.heatRequest
+  );
 
   // Temperature strings
   const outdoorStr = data.outdoorTemp !== undefined ? `${data.outdoorTemp.toFixed(1)}°C` : '--';
@@ -203,7 +212,7 @@ export function renderScadaHydraulics(
           <!-- ========================================== -->
           <!-- TOP ROW: Thermodynamic KPIs (Above Cycle) -->
           <!-- ========================================== -->
-          <g
+          ${data.entityIds.copCurrent ? svg`<g
             class="svg-clickable"
             transform="translate(15, 38)"
             @click="${() => onEntityClick(data.entityIds.copCurrent)}"
@@ -211,7 +220,7 @@ export function renderScadaHydraulics(
             <rect x="0" y="0" width="110" height="28" rx="6" fill="rgba(0, 0, 0, 0.45)" stroke="rgba(255, 255, 255, 0.08)" />
             <text x="55" y="10" text-anchor="middle" fill="rgba(255, 255, 255, 0.6)" font-size="8">COP</text>
             <text x="55" y="23" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700">${copStr}</text>
-          </g>
+          </g>` : ''}
 
           <g
             class="svg-clickable"
@@ -290,7 +299,7 @@ export function renderScadaHydraulics(
         <!-- ========================================== -->
         <!-- 3. TOP: DOMESTIC HOT WATER (DHW) TANK      -->
         <!-- ========================================== -->
-        <g id="dhw-tank" transform="translate(320, 10)">
+        ${showDhw ? svg`<g id="dhw-tank" transform="translate(320, 10)">
           <!-- Cylinder Body -->
           <rect
             x="0"
@@ -348,16 +357,25 @@ export function renderScadaHydraulics(
         ${config.show_pump_m73 !== false && data.entityIds.pumpChargeM73 ? svg`<g
           id="pump-m73"
           class="svg-clickable"
-          transform="translate(480, 52)"
+          transform="translate(390, 100)"
           @click="${() => onEntityClick(data.entityIds.pumpChargeM73)}"
         >
-          <circle cx="0" cy="0" r="13" fill="#1e293b" stroke="${pumpChargeActive ? '#ffa500' : 'rgba(255, 255, 255, 0.2)'}" stroke-width="1.5" class="${pumpChargeActive ? 'pump-glow' : ''}" />
+          <circle cx="0" cy="0" r="8" fill="#1e293b" stroke="${pumpChargeActive ? '#ffa500' : 'rgba(255, 255, 255, 0.2)'}" stroke-width="1.5" class="${pumpChargeActive ? 'pump-glow' : ''}" />
           <g class="${pumpChargeActive && animEnabled ? 'rotating-pump' : ''}">
-            <path d="M-6,0 L6,0 M0,-6 L0,6" stroke="${pumpChargeActive ? '#ffa500' : '#94a3b8'}" stroke-width="2" stroke-linecap="round" />
+            <path d="M-4,0 L4,0 M0,-4 L0,4" stroke="${pumpChargeActive ? '#ffa500' : '#94a3b8'}" stroke-width="2" stroke-linecap="round" />
             <circle cx="0" cy="0" r="2" fill="#ffffff" />
           </g>
-          <text x="0" y="-18" text-anchor="middle" fill="${pumpChargeActive ? '#ffa500' : 'rgba(255, 255, 255, 0.6)'}" font-size="8" font-weight="600">M73</text>
+          <text x="12" y="3" fill="${pumpChargeActive ? '#ffa500' : 'rgba(255, 255, 255, 0.6)'}" font-size="8" font-weight="600">M73</text>
         </g>` : ''}
+        ${config.show_pump_m64 !== false && data.entityIds.pumpCirculationM64 ? svg`<g
+          id="pump-m64" class="svg-clickable" transform="translate(480, 52)"
+          @click="${() => onEntityClick(data.entityIds.pumpCirculationM64)}">
+          <circle cx="0" cy="0" r="12" fill="#1e293b" stroke="${pumpCircActive ? '#00c8ff' : 'rgba(255, 255, 255, 0.2)'}" stroke-width="1.5" />
+          <g class="${pumpCircActive && animEnabled ? 'rotating-pump' : ''}">
+            <path d="M-5,0 L5,0 M0,-5 L0,5" stroke="${pumpCircActive ? '#00c8ff' : '#94a3b8'}" stroke-width="1.8" stroke-linecap="round" />
+          </g>
+          <text x="18" y="4" fill="rgba(255, 255, 255, 0.7)" font-size="8" font-weight="600">Zirkulation M64</text>
+        </g>` : ''}` : ''}
 
 
         <!-- ========================================== -->
@@ -415,7 +433,7 @@ export function renderScadaHydraulics(
         <!-- 5. RIGHT: HEATING CIRCUITS (HK A, HK B)   -->
         <!-- ========================================== -->
         <!-- Supply (Vorlauf) Main Pipe: Left -> Right into HK Station (x=520 -> x=680) -->
-        <path d="M 520 160 L 680 160" class="flow-pipe-bg" />
+        ${showHeatingCircuit ? svg`<path d="M 520 160 L 680 160" class="flow-pipe-bg" />
         <path d="M 520 160 L 680 160" class="flow-pipe" stroke="${data.flowTempColor}" />
         <path d="M 520 160 L 680 160" class="${flowClass}" stroke="#ffffff" />
         <!-- Direction Arrow Left -> Right -->
@@ -516,25 +534,12 @@ export function renderScadaHydraulics(
             </g>
           </g>
 
-          <!-- Circulation Pump M64 -->
-          ${config.show_pump_m64 !== false && data.entityIds.pumpCirculationM64 ? svg`<g
-            id="pump-m64"
-            class="svg-clickable"
-            transform="translate(50, 140)"
-            @click="${() => onEntityClick(data.entityIds.pumpCirculationM64)}"
-          >
-            <circle cx="0" cy="0" r="12" fill="#1e293b" stroke="${pumpCircActive ? '#00c8ff' : 'rgba(255, 255, 255, 0.2)'}" stroke-width="1.5" class="${pumpCircActive ? 'pump-glow' : ''}" />
-            <g class="${pumpCircActive && animEnabled ? 'rotating-pump' : ''}">
-              <path d="M-5,0 L5,0 M0,-5 L0,5" stroke="${pumpCircActive ? '#00c8ff' : '#94a3b8'}" stroke-width="1.8" stroke-linecap="round" />
-            </g>
-            <text x="20" y="4" fill="rgba(255, 255, 255, 0.7)" font-size="8" font-weight="600">Zirkulation M64</text>
-          </g>` : ''}
-        </g>
+        </g>` : ''}
       </svg>
     </div>
     <div class="scada-actions">
-      <span class="scada-scroll-hint">Hydraulik seitlich verschieben</span>
-      ${data.entityIds.dhwBoost && onToggleEntity
+      <span class="scada-scroll-hint">Schematische Darstellung – tatsächliche Verrohrung nicht ermittelt. Hydraulik seitlich verschieben.</span>
+      ${showDhw && data.entityIds.dhwBoost && onToggleEntity
         ? html`<button class="dhw-boost" type="button" @click="${() => onToggleEntity(data.entityIds.dhwBoost)}">
             ${data.dhwBoost ? '1× Warmwasser: aktiv' : '1× Warmwasser anfordern'}
           </button>`
