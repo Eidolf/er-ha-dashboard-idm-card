@@ -1,16 +1,18 @@
 import { html, TemplateResult } from 'lit';
 import { DiscoveredSystemData, IdmCardConfig } from '../types';
 import { localize } from '../localize/localize';
+import { expertKeys, orderedKeys } from './energy-bar';
 
 export function renderExpertView(
   data: DiscoveredSystemData,
   config: IdmCardConfig,
   onEntityClick: (entityId?: string) => void
 ): TemplateResult {
+  const order = orderedKeys(expertKeys, config.expert_order);
   return html`
     <div class="expert-grid">
       <!-- Thermodynamic Circuit -->
-      <div class="expert-card">
+      <div class="expert-card" style="order: ${order.indexOf('circuit')}">
         <div
           class="expert-card-title clickable"
           @click="${() => onEntityClick(data.entityIds.compressor)}"
@@ -55,56 +57,56 @@ export function renderExpertView(
           <span class="telemetry-value" style="color: #ffa500">${data.thermalPower?.toFixed(2) ?? '--'} kW</span>
         </div>
         <div class="telemetry-row">
-          <span class="telemetry-label">Elektrische Leistung (calc)</span>
+          <span class="telemetry-label">Elektrische Leistung${data.entityIds.electricalPower ? '' : ' (berechnet)'}</span>
           <span class="telemetry-value">${data.electricalPower?.toFixed(2) ?? '--'} kW</span>
         </div>
       </div>
 
       <!-- Hydraulics & Pumps -->
-      <div class="expert-card">
+      <div class="expert-card" style="order: ${order.indexOf('pumps')}">
         <div class="expert-card-title">
           <span>Pumpen & Hydraulik</span>
         </div>
-        <div
+        ${config.show_pump_m15 !== false && data.entityIds.pumpSourceM15 ? html`<div
           class="telemetry-row clickable"
           @click="${() => onEntityClick(data.entityIds.pumpSourceM15)}"
         >
           <span class="telemetry-label">Quellenpumpe M15</span>
           <span class="telemetry-value" style="color: ${data.pumpSourceM15.active ? '#00c8ff' : '#94a3b8'}">
-            ${data.pumpSourceM15.active ? '100% (Aktiv)' : '0% (Aus)'}
+            ${data.pumpSourceM15.value ?? 'N/V'}
           </span>
-        </div>
-        <div
+        </div>` : ''}
+        ${config.show_pump_m73 !== false && data.entityIds.pumpChargeM73 ? html`<div
           class="telemetry-row clickable"
           @click="${() => onEntityClick(data.entityIds.pumpChargeM73)}"
         >
           <span class="telemetry-label">Ladepumpe M73</span>
           <span class="telemetry-value" style="color: ${data.pumpChargeM73.active ? '#ffa500' : '#94a3b8'}">
-            ${data.pumpChargeM73.active ? 'Aktiv' : 'Aus'}
+            ${data.pumpChargeM73.value ?? 'N/V'}
           </span>
-        </div>
-        <div
+        </div>` : ''}
+        ${config.show_pump_m64 !== false && data.entityIds.pumpCirculationM64 ? html`<div
           class="telemetry-row clickable"
           @click="${() => onEntityClick(data.entityIds.pumpCirculationM64)}"
         >
           <span class="telemetry-label">Zirkulationspumpe M64</span>
           <span class="telemetry-value" style="color: ${data.pumpCirculationM64.active ? '#00c8ff' : '#94a3b8'}">
-            ${data.pumpCirculationM64.active ? 'Aktiv' : 'Aus'}
+            ${data.pumpCirculationM64.value ?? 'N/V'}
           </span>
-        </div>
+        </div>` : ''}
         <div
           class="telemetry-row clickable"
           @click="${() => onEntityClick(data.entityIds.electricHeater)}"
         >
           <span class="telemetry-label">E-Heizstab Leistung</span>
           <span class="telemetry-value" style="color: ${data.electricHeaterActive ? '#ff4d4d' : '#94a3b8'}">
-            ${data.electricHeaterPower ?? 0} W
+            ${data.electricHeaterPower !== undefined ? `${data.electricHeaterPower} W` : '--'}
           </span>
         </div>
       </div>
 
       <!-- Hot Water & Heating Circuit -->
-      <div class="expert-card">
+      <div class="expert-card" style="order: ${order.indexOf('dhw')}">
         <div
           class="expert-card-title clickable"
           @click="${() => onEntityClick(data.entityIds.dhwRequest || data.entityIds.dhwMode)}"
@@ -155,7 +157,7 @@ export function renderExpertView(
       </div>
 
       <!-- System & Diagnostics -->
-      <div class="expert-card">
+      <div class="expert-card" style="order: ${order.indexOf('system')}">
         <div class="expert-card-title">
           <span>System & Integration</span>
           <span style="color: #00d2ff; text-transform: uppercase;">${data.detectedIntegration}</span>
@@ -181,20 +183,20 @@ export function renderExpertView(
           <span class="telemetry-label">Kühlanforderung</span>
           <span class="telemetry-value">${data.coolRequest ? 'Aktiv' : 'Inaktiv'}</span>
         </div>
-        <div
+        ${config.show_pv !== false ? html`<div
           class="telemetry-row clickable"
           @click="${() => onEntityClick(data.entityIds.pvSurplus)}"
         >
           <span class="telemetry-label">PV-Überschuss</span>
           <span class="telemetry-value">${data.pvSurplus?.toFixed(2) ?? '--'} kW</span>
-        </div>
-        <div
+        </div>` : ''}
+        ${config.show_battery !== false ? html`<div
           class="telemetry-row clickable"
           @click="${() => onEntityClick(data.entityIds.batterySoc)}"
         >
           <span class="telemetry-label">Batterie SOC</span>
           <span class="telemetry-value">${data.batterySoc?.toFixed(0) ?? '--'} %</span>
-        </div>
+        </div>` : ''}
       </div>
     </div>
   `;

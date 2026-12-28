@@ -1,6 +1,7 @@
 import { html, TemplateResult } from 'lit';
 import { DiscoveredSystemData, IdmCardConfig } from '../types';
 import { localize } from '../localize/localize';
+import { compactKeys, orderedKeys } from './energy-bar';
 
 export function renderCompactView(
   data: DiscoveredSystemData,
@@ -13,6 +14,7 @@ export function renderCompactView(
   const powerStr = data.thermalPower !== undefined ? `${data.thermalPower.toFixed(1)} kW` : '--';
   const copStr = data.copCurrent !== undefined ? data.copCurrent.toFixed(2) : '--';
   const dhwTopStr = data.dhwTempTop !== undefined ? `${data.dhwTempTop.toFixed(1)}°C` : '--';
+  const order = orderedKeys(compactKeys, config.compact_order);
 
   return html`
     <div class="compact-view">
@@ -20,7 +22,7 @@ export function renderCompactView(
       <div class="quick-stats-bar">
         <div
           class="stat-pill clickable"
-          style="border-left: 3px solid ${data.flowTempColor}"
+          style="order: ${order.indexOf('flow')}; border-left: 3px solid ${data.flowTempColor}"
           @click="${() => onEntityClick(data.entityIds.flowTemp)}"
           title="Vorlauftemperatur"
         >
@@ -32,7 +34,7 @@ export function renderCompactView(
 
         <div
           class="stat-pill clickable"
-          style="border-left: 3px solid ${data.returnTempColor}"
+          style="order: ${order.indexOf('return')}; border-left: 3px solid ${data.returnTempColor}"
           @click="${() => onEntityClick(data.entityIds.returnTemp)}"
           title="Rücklauftemperatur"
         >
@@ -44,7 +46,7 @@ export function renderCompactView(
 
         <div
           class="stat-pill clickable"
-          style="border-left: 3px solid #10b981"
+          style="order: ${order.indexOf('cop')}; border-left: 3px solid #10b981"
           @click="${() => onEntityClick(data.entityIds.copCurrent)}"
           title="Momentan-COP"
         >
@@ -56,7 +58,7 @@ export function renderCompactView(
 
         <div
           class="stat-pill clickable"
-          style="border-left: 3px solid #ffa500"
+          style="order: ${order.indexOf('thermal')}; border-left: 3px solid #ffa500"
           @click="${() => onEntityClick(data.entityIds.thermalPower)}"
           title="Thermische Leistung"
         >
@@ -68,7 +70,7 @@ export function renderCompactView(
 
         <div
           class="stat-pill clickable"
-          style="border-left: 3px solid ${data.dhwColorTop}"
+          style="order: ${order.indexOf('dhw')}; border-left: 3px solid ${data.dhwColorTop}"
           @click="${() => onEntityClick(data.entityIds.dhwTempTop)}"
           title="Warmwasser Oben"
         >
@@ -80,7 +82,7 @@ export function renderCompactView(
 
         <div
           class="stat-pill clickable"
-          style="border-left: 3px solid #00c8ff"
+          style="order: ${order.indexOf('outdoor')}; border-left: 3px solid #00c8ff"
           @click="${() => onEntityClick(data.entityIds.outdoorTemp)}"
           title="Außentemperatur"
         >
@@ -107,18 +109,18 @@ export function renderCompactView(
           </span>
         </div>
 
-        <div
+        ${config.show_pump_m15 !== false && data.entityIds.pumpSourceM15 ? html`<div
           class="clickable"
           @click="${() => onEntityClick(data.entityIds.pumpSourceM15)}"
           style="display: flex; gap: 4px; align-items: center;"
         >
           <span class="telemetry-label">Quellenpumpe M15:</span>
           <span class="telemetry-value" style="color: ${data.pumpSourceM15.active ? '#00c8ff' : '#94a3b8'}">
-            ${data.pumpSourceM15.active ? '● 100%' : '○ AUS'}
+            ${data.pumpSourceM15.value ?? 'N/V'}
           </span>
-        </div>
+        </div>` : ''}
 
-        ${data.pvSurplus !== undefined
+        ${config.show_pv !== false && data.pvSurplus !== undefined
           ? html`
               <div
                 class="clickable"

@@ -10,6 +10,7 @@ export interface IdmManualEntities {
   thermal_power?: string; // thermische_momentanleistung
   cop_current?: string; // jahresarbeitszahl_cop_momentan
   compressor?: string; // verdichter_1
+  fan?: string;
   heat_request?: string; // heizanforderung
   cool_request?: string; // kuhlanforderung
   outdoor_temp?: string; // aussentemperatur
@@ -76,16 +77,24 @@ export interface IdmCardConfig extends LovelaceCardConfig {
   view?: CardViewMode;
   theme?: CardThemeMode;
   device?: string; // 'auto' or specific device ID/prefix
+  entity_prefix?: string;
   show_rooms?: boolean;
   show_pv?: boolean;
   show_battery?: boolean;
   show_animation?: boolean;
   show_header?: boolean;
   show_energy_bar?: boolean;
+  show_pump_m15?: boolean;
+  show_pump_m73?: boolean;
+  show_pump_m64?: boolean;
   show_metrics?: boolean;
   flow_speed?: 'slow' | 'normal' | 'fast';
   entities?: IdmManualEntities;
   room_entities?: string[];
+  room_names?: Record<string, string>;
+  metric_order?: string[];
+  compact_order?: string[];
+  expert_order?: string[];
 }
 
 export interface RoomZoneState {
@@ -111,6 +120,8 @@ export interface DiscoveredSystemData {
   thermalPower?: number; // kW
   electricalPower?: number; // kW
   compressorActive: boolean;
+  fanActive: boolean;
+  fanInferred: boolean;
   heatRequest: boolean;
   coolRequest: boolean;
   operatingMode: string;
@@ -198,6 +209,7 @@ export interface DiscoveredSystemData {
     thermalPower?: string;
     electricalPower?: string;
     compressor?: string;
+    fan?: string;
     heatRequest?: string;
     coolRequest?: string;
     operatingMode?: string;
