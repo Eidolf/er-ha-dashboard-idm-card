@@ -39,6 +39,60 @@ test('respects room order and custom names and does not infer heating when a roo
   assert.deepEqual(discoverSystemData(hass, { ...config, room_entities: [] }).rooms, []);
 });
 
+test('room display names do not affect humidity sensor discovery', () => {
+  const hass = { states: {
+    'climate.zonenmodul_bad': state('heat', { friendly_name: 'Zonenmodul Bad' }),
+    'sensor.office_humidity': state('30'),
+    'sensor.bad_humidity': state('55'),
+  } };
+  const original = discoverSystemData(hass, config).rooms[0];
+  const renamed = discoverSystemData(hass, {
+    ...config,
+    room_names: { 'climate.zonenmodul_bad': 'Office' },
+  }).rooms[0];
+  assert.equal(original.humidity, 55);
+  assert.equal(renamed.name, 'Office');
+  assert.equal(renamed.humidity, 55);
+});
+
+test('ignores unrelated fans unless explicitly selected or scoped by a prefix', () => {
+  const hass = { states: {
+    'fan.office_fan': state('on'),
+    'binary_sensor.idm_verdichter_1': state('off'),
+    'sensor.home_ventilator': state('50'),
+  } };
+  const automatic = discoverSystemData(hass, config);
+  assert.equal(automatic.entityIds.fan, undefined);
+  assert.equal(automatic.fanActive, false);
+  assert.equal(automatic.fanInferred, true);
+
+  const manual = discoverSystemData(hass, { ...config, entities: { fan: 'fan.office_fan' } });
+  assert.equal(manual.entityIds.fan, 'fan.office_fan');
+  assert.equal(manual.fanActive, true);
+  assert.equal(manual.fanInferred, false);
+
+  const scoped = discoverSystemData(hass, { ...config, entity_prefix: 'home_' });
+  assert.equal(scoped.entityIds.fan, 'sensor.home_ventilator');
+  assert.equal(scoped.fanActive, true);
+});
+
+test('marks electrical power as calculated only when the fallback supplies a value', () => {
+  const states = {
+    'sensor.idm_elektrische_momentanleistung': state('unavailable'),
+    'sensor.idm_thermische_momentanleistung': state('8'),
+    'sensor.idm_cop_momentan': state('4'),
+  };
+  const fallback = discoverSystemData({ states }, config);
+  assert.equal(fallback.electricalPower, 2);
+  assert.equal(fallback.electricalPowerCalculated, true);
+  const direct = discoverSystemData({ states: { ...states, 'sensor.idm_elektrische_momentanleistung': state('0') } }, config);
+  assert.equal(direct.electricalPower, 0);
+  assert.equal(direct.electricalPowerCalculated, false);
+  const missing = discoverSystemData({ states: { ...states, 'sensor.idm_cop_momentan': state('0') } }, config);
+  assert.equal(missing.electricalPower, undefined);
+  assert.equal(missing.electricalPowerCalculated, false);
+});
+
 test('converts watts, uses water heater target attribute, and honors explicit compressor and fan states', () => {
   const hass = { states: {
     'sensor.idm_thermische_momentanleistung': state('7800', { unit_of_measurement: 'W' }),

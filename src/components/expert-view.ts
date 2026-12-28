@@ -57,7 +57,7 @@ export function renderExpertView(
           <span class="telemetry-value" style="color: #ffa500">${data.thermalPower?.toFixed(2) ?? '--'} kW</span>
         </div>
         <div class="telemetry-row">
-          <span class="telemetry-label">Elektrische Leistung${data.entityIds.electricalPower ? '' : ' (berechnet)'}</span>
+          <span class="telemetry-label">Elektrische Leistung${data.electricalPowerCalculated ? ' (berechnet)' : ''}</span>
           <span class="telemetry-value">${data.electricalPower?.toFixed(2) ?? '--'} kW</span>
         </div>
       </div>

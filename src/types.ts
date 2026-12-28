@@ -119,6 +119,7 @@ export interface DiscoveredSystemData {
   copCurrent?: number;
   thermalPower?: number; // kW
   electricalPower?: number; // kW
+  electricalPowerCalculated: boolean;
   compressorActive: boolean;
   fanActive: boolean;
   fanInferred: boolean;

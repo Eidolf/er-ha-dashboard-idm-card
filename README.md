@@ -161,6 +161,8 @@ expert_order: [circuit, pumps, dhw, system]
 Only pumps with a matching entity are shown; the three switches above can also
 hide individual pumps whose entities exist. If no fan entity is found, the fan
 animation is inferred from compressor activity and is not a measured fan state.
+Automatic fan discovery requires an IDM/heat-pump entity name or a configured
+entity prefix; other fan entities can be selected explicitly with `entities.fan`.
 The one-time hot-water action is a separate button below the graphic and requires
 a `switch` or `button` entity. The graphic scrolls horizontally in narrow cards.
 Power sensors with `W` or `kW` units are converted for display; power sensors

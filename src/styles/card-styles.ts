@@ -391,12 +391,6 @@ export const cardStyles = css`
     .scada-svg { min-width: 760px; }
     .scada-scroll-hint { display: inline; }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .rotating-pump, .rotating-fan, .rotating-compressor, .flow-particles, .heater-glow, .status-dot {
-      animation: none;
-    }
-  }
-
   .electric-pulse {
     animation: electricPulse 1.2s ease-in-out infinite;
   }
@@ -459,6 +453,12 @@ export const cardStyles = css`
     100% {
       transform: scale(0.9);
       opacity: 0.7;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rotating-pump, .rotating-fan, .rotating-compressor, .flow-particles, .flow-particles.reverse, .heater-glow, .status-dot {
+      animation: none;
     }
   }
 

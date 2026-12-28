@@ -138,9 +138,13 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
     'binary_sensor.idm_warmepumpe_xero_verdichter_1',
   ]);
 
-  const fanId = findEntity(hass, manual.fan, [
-    /^(fan|binary_sensor|sensor|switch)\..*(ventilator|luefter|luftungsventilator|fan)(_|$)/i,
-  ]);
+  const fanPatterns = [
+    /^(fan|binary_sensor|sensor|switch)\.(idm_|warmepumpe_|heatpump_|heat_pump_).*(ventilator|luefter|luftungsventilator|fan)(_|$)/i,
+  ];
+  if (prefix) {
+    fanPatterns.push(/^(fan|binary_sensor|sensor|switch)\..*(ventilator|luefter|luftungsventilator|fan)(_|$)/i);
+  }
+  const fanId = findEntity(hass, manual.fan, fanPatterns);
 
   const outdoorTempId = findEntity(hass, manual.outdoor_temp, [
     /sensor\.(idm_)?.*aussentemperatur/i,
@@ -341,6 +345,7 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
     : (thermalPower !== undefined && copCurrent !== undefined && copCurrent > 0)
     ? parseFloat((thermalPower / copCurrent).toFixed(2))
     : undefined;
+  const electricalPowerCalculated = directElectricalPower === undefined && electricalPower !== undefined;
   const pvProduction = powerInKw(pvProductionId);
 
   const compressorState = getEntityState(hass, compressorId);
@@ -402,7 +407,8 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
     // Normalize room name
     const configuredName = config.room_names?.[entityId]?.trim();
     const defaultName = stateObj.attributes?.friendly_name || entityId.replace(/^(climate|sensor)\./, '').replace(/_/g, ' ');
-    const roomName = configuredName || defaultName.replace(/Zonenmodul\s*/i, '').replace(/Klimagerät\s*/i, '').trim();
+    const lookupName = defaultName.replace(/Zonenmodul\s*/i, '').replace(/Klimagerät\s*/i, '').trim();
+    const roomName = configuredName || lookupName;
 
     const currentTemp = stateObj.attributes?.current_temperature ?? getEntityNumeric(hass, entityId);
     const targetTemp = stateObj.attributes?.temperature;
@@ -411,8 +417,9 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
     let humidity = stateObj.attributes?.current_humidity;
     if (humidity === undefined) {
       const roomSlug = entityId.replace(/^(climate|sensor)\./, '');
+      const lookupSlug = lookupName.toLowerCase().replace(/\s+/g, '_');
       const humiditySensorId = Object.keys(hass?.states || {}).find(
-        (id) => (id.includes(roomSlug) || id.includes(roomName.toLowerCase().replace(/\s+/g, '_'))) &&
+        (id) => (id.includes(roomSlug) || (lookupSlug && id.includes(lookupSlug))) &&
                 (id.includes('feuchtigkeit') || id.includes('humidity') || id.includes('feuchte'))
       );
       if (humiditySensorId) {
@@ -466,6 +473,7 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
     copCurrent,
     thermalPower,
     electricalPower,
+    electricalPowerCalculated,
     compressorActive,
     fanActive,
     fanInferred,
