@@ -436,6 +436,7 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig, i
       const roomDevice = registry?.find((entry) => entry.entity_id === entityId)?.device_id;
       const sameDevice = roomDevice && registry?.filter((entry) =>
         entry.device_id === roomDevice && entry.entity_id.startsWith('sensor.') &&
+        (!prefix || entry.entity_id.split('.')[1]?.startsWith(prefix)) &&
         /feucht|humidity/i.test(`${entry.entity_id} ${entry.original_name || ''} ${entry.translation_key || ''} ${entry.unique_id || ''}`) &&
         !!hass.states[entry.entity_id]
       );

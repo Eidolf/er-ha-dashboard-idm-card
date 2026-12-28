@@ -22,6 +22,7 @@ export class IntegrationRegistry {
   private entryId = '';
   private generation = 0;
   private unsubscribe?: () => void;
+  private readyListener?: () => void;
 
   constructor(private readonly changed: () => void) {}
 
@@ -45,6 +46,8 @@ export class IntegrationRegistry {
 
   public disconnect(): void {
     this.generation++;
+    if (this.readyListener) this.hass?.connection.removeEventListener('ready', this.readyListener);
+    this.readyListener = undefined;
     this.unsubscribe?.();
     this.unsubscribe = undefined;
     this.hass = undefined;
@@ -56,6 +59,8 @@ export class IntegrationRegistry {
   private async start(): Promise<void> {
     const hass = this.hass!;
     const generation = this.generation;
+    this.readyListener = () => { void this.load(generation); };
+    hass.connection.addEventListener('ready', this.readyListener);
     try {
       const unsubscribe = await hass.connection.subscribeEvents(
         () => { void this.load(generation); }, 'entity_registry_updated'

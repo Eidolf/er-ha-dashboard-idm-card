@@ -29,8 +29,8 @@ export function renderCompactView(
           <span class="label">${localize('common.flow')}</span>
           <div class="value-row">
             <span class="value" style="color: ${data.flowTempColor}">${flowStr}</span>
-          </div>` : ''}
-        </div>
+          </div>
+        </div>` : ''}
 
         ${!config.hidden_compact?.includes('return') ? html`<div
           class="stat-pill clickable"
@@ -41,8 +41,8 @@ export function renderCompactView(
           <span class="label">${localize('common.return')}</span>
           <div class="value-row">
             <span class="value" style="color: ${data.returnTempColor}">${returnStr}</span>
-          </div>` : ''}
-        </div>
+          </div>
+        </div>` : ''}
 
         ${!config.hidden_compact?.includes('cop') && data.entityIds.copCurrent ? html`<div
           class="stat-pill clickable"
@@ -53,8 +53,8 @@ export function renderCompactView(
           <span class="label">${localize('common.cop')}</span>
           <div class="value-row">
             <span class="value" style="color: #10b981">${copStr}</span>
-          </div>` : ''}
-        </div>
+          </div>
+        </div>` : ''}
 
         ${!config.hidden_compact?.includes('thermal') ? html`<div
           class="stat-pill clickable"
@@ -65,8 +65,8 @@ export function renderCompactView(
           <span class="label">${localize('common.thermal')}</span>
           <div class="value-row">
             <span class="value" style="color: #ffa500">${powerStr}</span>
-          </div>` : ''}
-        </div>
+          </div>
+        </div>` : ''}
 
         ${!config.hidden_compact?.includes('dhw') ? html`<div
           class="stat-pill clickable"
@@ -77,8 +77,8 @@ export function renderCompactView(
           <span class="label">${localize('common.dhw')}</span>
           <div class="value-row">
             <span class="value" style="color: ${data.dhwColorTop}">${dhwTopStr}</span>
-          </div>` : ''}
-        </div>
+          </div>
+        </div>` : ''}
 
         ${!config.hidden_compact?.includes('outdoor') ? html`<div
           class="stat-pill clickable"
@@ -89,8 +89,8 @@ export function renderCompactView(
           <span class="label">${localize('common.outdoor')}</span>
           <div class="value-row">
             <span class="value" style="color: #00c8ff">${outdoorStr}</span>
-          </div>` : ''}
-        </div>
+          </div>
+        </div>` : ''}
       </div>
 
       <!-- Quick Status Indicators -->

@@ -12,6 +12,8 @@ const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 test('filters disabled and other entries, refreshes on registry changes, and unsubscribes', async () => {
   let event;
+  let ready;
+  let removed = 0;
   let unsubscribed = 0;
   let entries = [
     { entity_id: 'sensor.home', config_entry_id: 'home', disabled_by: null },
@@ -19,7 +21,14 @@ test('filters disabled and other entries, refreshes on registry changes, and uns
     { entity_id: 'sensor.other', config_entry_id: 'other', disabled_by: null },
   ];
   const hass = {
-    connection: { subscribeEvents: async (callback, type) => {
+    connection: { addEventListener: (type, callback) => {
+      assert.equal(type, 'ready');
+      ready = callback;
+    }, removeEventListener: (type, callback) => {
+      assert.equal(type, 'ready');
+      assert.equal(callback, ready);
+      removed++;
+    }, subscribeEvents: async (callback, type) => {
       assert.equal(type, 'entity_registry_updated');
       event = callback;
       return () => unsubscribed++;
@@ -37,14 +46,19 @@ test('filters disabled and other entries, refreshes on registry changes, and uns
   event();
   await tick();
   assert.deepEqual(registry.entities.map((entry) => entry.entity_id), ['sensor.renamed']);
+  entries = [{ entity_id: 'sensor.after_reconnect', config_entry_id: 'home', disabled_by: null }];
+  ready();
+  await tick();
+  assert.deepEqual(registry.entities.map((entry) => entry.entity_id), ['sensor.after_reconnect']);
   registry.disconnect();
   assert.equal(unsubscribed, 1);
+  assert.equal(removed, 1);
 });
 
 test('ignores stale requests after switching integration and surfaces lookup failures', async () => {
   let resolveFirst;
   const hass = {
-    connection: { subscribeEvents: async () => () => {} },
+    connection: { addEventListener: () => {}, removeEventListener: () => {}, subscribeEvents: async () => () => {} },
     callWS: () => new Promise((resolve) => { resolveFirst = resolve; }),
   };
   const registry = new IntegrationRegistry(() => {});

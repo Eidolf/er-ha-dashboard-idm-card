@@ -29,6 +29,18 @@ function text(value) {
   return typeof value === 'string' || typeof value === 'number' ? String(value) : '';
 }
 
+function assertBalancedDivs(value) {
+  if (Array.isArray(value)) return value.forEach(assertBalancedDivs);
+  if (!value?.strings) return;
+  let depth = 0;
+  for (const tag of value.strings.join('').matchAll(/<\/?div\b[^>]*>/g)) {
+    depth += tag[0].startsWith('</') ? -1 : 1;
+    assert.ok(depth >= 0, 'a template must not close a div from another template');
+  }
+  assert.equal(depth, 0, 'each template must close its own divs');
+  value.values.forEach(assertBalancedDivs);
+}
+
 const { discoverSystemData } = await load('../src/discovery.ts');
 const { renderEnergyBar } = await load('../src/components/energy-bar.ts');
 const { renderCompactView } = await load('../src/components/compact-view.ts');
@@ -68,8 +80,19 @@ test('compact and diagnostics cards can be hidden and missing COP is omitted thr
   const data = discoverSystemData(hass, config);
   assert.doesNotMatch(text(renderCompactView(data, config, click)), /Vorlauftemperatur|Momentan-COP/);
   const expert = text(renderExpertView(data, config, click));
-  assert.doesNotMatch(expert, /Pumpen & Hydraulik|Momentan-COP/);
+  assert.doesNotMatch(expert, /Pumpen & Hydraulik|E-Heizstab Leistung|Momentan-COP/);
+  assert.match(text(renderExpertView(data, baseConfig, click)), /E-Heizstab Leistung/);
   assert.doesNotMatch(text(renderScadaHydraulics(data, config, click)), />COP</);
+});
+
+test('compact pills and expert cards are complete nested templates', () => {
+  const hass = { states: { 'sensor.idm_cop_momentan': state('4'), 'sensor.idm_ladepumpe_m73': state('on') } };
+  const data = discoverSystemData(hass, baseConfig);
+  assertBalancedDivs(renderCompactView(data, baseConfig, click));
+  assertBalancedDivs(renderExpertView(data, baseConfig, click));
+  for (const key of ['circuit', 'pumps', 'dhw', 'system']) {
+    assertBalancedDivs(renderExpertView(data, { ...baseConfig, hidden_expert: [key] }, click));
+  }
 });
 
 test('schematic modules and connections follow available entities and explicit overrides', () => {

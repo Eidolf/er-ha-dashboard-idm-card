@@ -178,3 +178,18 @@ test('uses registry metadata for renamed entities and associates humidity by dev
   assert.equal(data.rooms[0].humidity, 51);
   assert.equal(data.electricHeaterPower, 1200);
 });
+
+test('same-device humidity lookup respects the configured prefix', () => {
+  const states = {
+    'climate.plant_a_zonenmodul_bad': state('heat', { friendly_name: 'Bad' }),
+    'sensor.other_humidity': state('80'),
+  };
+  const registry = Object.keys(states).map((entity_id) => ({
+    entity_id, config_entry_id: 'home', device_id: 'room', disabled_by: null,
+  }));
+  const data = discoverSystemData({ states }, { ...config, integration_entry: 'home', entity_prefix: 'plant_a_' }, registry);
+  assert.equal(data.rooms[0].humidity, undefined);
+  states['sensor.plant_a_bad_feuchte'] = state('45');
+  registry.push({ entity_id: 'sensor.plant_a_bad_feuchte', config_entry_id: 'home', device_id: 'room', disabled_by: null });
+  assert.equal(discoverSystemData({ states }, { ...config, integration_entry: 'home', entity_prefix: 'plant_a_' }, registry).rooms[0].humidity, 45);
+});
