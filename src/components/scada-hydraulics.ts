@@ -1,4 +1,4 @@
-import { html, TemplateResult } from 'lit';
+import { html, svg, TemplateResult } from 'lit';
 import { DiscoveredSystemData, IdmCardConfig } from '../types';
 import { localize } from '../localize/localize';
 
@@ -9,7 +9,8 @@ export function renderScadaHydraulics(
   onToggleEntity?: (entityId?: string) => void
 ): TemplateResult {
   const animEnabled = config.show_animation !== false;
-  const flowClass = animEnabled ? 'flow-particles' : '';
+  const flowClass = animEnabled && (data.pumpChargeM73.active || data.compressorActive)
+    ? `flow-particles ${config.flow_speed || 'normal'}` : '';
 
   const compressorActive = data.compressorActive;
   const pumpSourceActive = data.pumpSourceM15.active;
@@ -27,7 +28,7 @@ export function renderScadaHydraulics(
   const hkATargetStr = data.hkA.targetFlow !== undefined ? `${data.hkA.targetFlow.toFixed(1)}°C` : '--';
   const powerStr = data.thermalPower !== undefined ? `${data.thermalPower.toFixed(1)} kW` : '--';
   const copStr = data.copCurrent !== undefined ? data.copCurrent.toFixed(2) : '--';
-  const heaterPowerStr = data.electricHeaterPower !== undefined ? `${data.electricHeaterPower} W` : '0 W';
+  const heaterPowerStr = data.electricHeaterPower !== undefined ? `${data.electricHeaterPower} W` : '--';
 
   return html`
     <div class="scada-container">
@@ -95,15 +96,19 @@ export function renderScadaHydraulics(
           </text>
 
           <!-- Fan / Ground Evaporator Animated Symbol -->
-          <g transform="translate(60, 95)" class="svg-clickable" @click="${() => onEntityClick(data.entityIds.outdoorTemp)}">
+          <g transform="translate(60, 95)" class="svg-clickable" @click="${() => onEntityClick(data.entityIds.fan || data.entityIds.outdoorTemp)}">
             <circle cx="0" cy="0" r="28" fill="rgba(0, 0, 0, 0.3)" stroke="rgba(0, 200, 255, 0.4)" stroke-width="2" />
-            <g class="${compressorActive && animEnabled ? 'rotating-fan' : ''}">
-              <path d="M0,0 L0,-22 A6,6 0 0,1 6,-20 L0,0" fill="#00c8ff" opacity="0.85" />
-              <path d="M0,0 L22,0 A6,6 0 0,1 20,6 L0,0" fill="#00c8ff" opacity="0.85" />
-              <path d="M0,0 L0,22 A6,6 0 0,1 -6,20 L0,0" fill="#00c8ff" opacity="0.85" />
-              <path d="M0,0 L-22,0 A6,6 0 0,1 -20,-6 L0,0" fill="#00c8ff" opacity="0.85" />
+            ${data.entityIds.pumpSourceM15 && !data.entityIds.fan ? svg`
+              <path d="M-20,-18 H8 Q20,-18 20,-10 Q20,-2 8,-2 H-8 Q-20,-2 -20,6 Q-20,14 -8,14 H20"
+                fill="none" stroke="#00c8ff" stroke-width="4" stroke-linecap="round" />
+            ` : svg`<g class="${data.fanActive && animEnabled ? 'rotating-fan' : ''}">
+              <path d="M0,-3 C-10,-9 -11,-22 -3,-23 C5,-24 7,-15 3,-4 Z" fill="#00c8ff" opacity="0.85" />
+              <path d="M3,0 C9,-10 22,-11 23,-3 C24,5 15,7 4,3 Z" fill="#00c8ff" opacity="0.85" />
+              <path d="M0,3 C10,9 11,22 3,23 C-5,24 -7,15 -3,4 Z" fill="#00c8ff" opacity="0.85" />
+              <path d="M-3,0 C-9,10 -22,11 -23,3 C-24,-5 -15,-7 -4,-3 Z" fill="#00c8ff" opacity="0.85" />
               <circle cx="0" cy="0" r="6" fill="#ffffff" />
-            </g>
+            </g>`}
+            <title>${data.entityIds.pumpSourceM15 && !data.entityIds.fan ? 'Wärmequelle mit Quellenpumpe' : data.fanInferred ? 'Ventilatorstatus aus Verdichterbetrieb abgeleitet' : 'Ventilator'}</title>
           </g>
 
           <!-- Outdoor Temperature Badge -->
@@ -123,19 +128,19 @@ export function renderScadaHydraulics(
         <!-- Source Inflow (Suction / Ambient air into HP, Left -> Right: x=160 -> x=260) -->
         <path d="M 160 190 L 260 190" class="flow-pipe-bg" />
         <path d="M 160 190 L 260 190" class="flow-pipe" stroke="#00c8ff" />
-        <path d="M 160 190 L 260 190" class="${pumpSourceActive && animEnabled ? 'flow-particles' : ''}" stroke="#ffffff" />
+        <path d="M 160 190 L 260 190" class="${(pumpSourceActive || (!data.entityIds.pumpSourceM15 && data.fanActive)) && animEnabled ? 'flow-particles' : ''}" stroke="#ffffff" />
         <!-- Direction Arrow Left -> Right -->
         <polygon points="210,186 218,190 210,194" fill="#00c8ff" opacity="0.9" />
 
         <!-- Source Outflow (Exhaust / Return air from HP, Right -> Left: x=260 -> x=160) -->
         <path d="M 260 270 L 160 270" class="flow-pipe-bg" />
         <path d="M 260 270 L 160 270" class="flow-pipe" stroke="#0084ff" />
-        <path d="M 260 270 L 160 270" class="${pumpSourceActive && animEnabled ? 'flow-particles' : ''}" stroke="#ffffff" />
+        <path d="M 260 270 L 160 270" class="${(pumpSourceActive || (!data.entityIds.pumpSourceM15 && data.fanActive)) && animEnabled ? 'flow-particles' : ''}" stroke="#ffffff" />
         <!-- Direction Arrow Right -> Left -->
         <polygon points="210,266 202,270 210,274" fill="#0084ff" opacity="0.9" />
 
         <!-- Pump M15 (Source Pump) on return line -->
-        <g
+        ${config.show_pump_m15 !== false && data.entityIds.pumpSourceM15 ? svg`<g
           id="pump-m15"
           class="svg-clickable"
           transform="translate(195, 270)"
@@ -147,7 +152,7 @@ export function renderScadaHydraulics(
             <circle cx="0" cy="0" r="2" fill="#ffffff" />
           </g>
           <text x="0" y="22" text-anchor="middle" fill="rgba(255, 255, 255, 0.6)" font-size="7" font-weight="600">M15</text>
-        </g>
+        </g>` : ''}
 
 
         <!-- ========================================== -->
@@ -270,15 +275,15 @@ export function renderScadaHydraulics(
             <text x="55" y="23" text-anchor="middle" fill="#00d2ff" font-size="11" font-weight="700">${data.electricalPower !== undefined ? `${data.electricalPower.toFixed(2)} kW` : '--'}</text>
           </g>
 
-          <g
+          ${config.show_pv !== false ? svg`<g
             class="svg-clickable"
             transform="translate(135, 202)"
             @click="${() => onEntityClick(data.entityIds.pvProduction || data.entityIds.pvSurplus)}"
           >
             <rect x="0" y="0" width="110" height="28" rx="6" fill="rgba(0, 0, 0, 0.45)" stroke="rgba(255, 255, 255, 0.08)" />
-            <text x="55" y="10" text-anchor="middle" fill="rgba(255, 255, 255, 0.6)" font-size="8">PV PRODUKTION</text>
+            <text x="55" y="10" text-anchor="middle" fill="rgba(255, 255, 255, 0.6)" font-size="8">${data.pvProduction !== undefined ? 'PV PRODUKTION' : 'PV ÜBERSCHUSS'}</text>
             <text x="55" y="23" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="700">${data.pvProduction !== undefined ? `${data.pvProduction.toFixed(1)} kW` : (data.pvSurplus !== undefined ? `${data.pvSurplus.toFixed(1)} kW` : '--')}</text>
-          </g>
+          </g>` : ''}
         </g>
 
 
@@ -325,43 +330,9 @@ export function renderScadaHydraulics(
             <text x="93" y="27" fill="rgba(255, 255, 255, 0.5)" font-size="7">UNTEN</text>
           </g>
 
-          <!-- 1x DHW Boost Action Button -->
-          <g
-            class="svg-clickable"
-            transform="translate(12, 52)"
-            @click="${(e: Event) => {
-              e.stopPropagation();
-              if (onToggleEntity && data.entityIds.dhwBoost) {
-                onToggleEntity(data.entityIds.dhwBoost);
-              } else {
-                onEntityClick(data.entityIds.dhwBoost || data.entityIds.dhwRequest);
-              }
-            }}"
-            title="Einmalige Warmwasser-Anforderung (1x Boost)"
-          >
-            <rect
-              x="0"
-              y="0"
-              width="116"
-              height="20"
-              rx="10"
-              fill="${data.dhwBoost ? 'rgba(255, 165, 0, 0.4)' : 'rgba(0, 0, 0, 0.4)'}"
-              stroke="${data.dhwBoost ? '#ffa500' : 'rgba(255, 255, 255, 0.25)'}"
-              stroke-width="1"
-              class="${data.dhwBoost ? 'heater-glow' : ''}"
-            />
-            <text
-              x="58"
-              y="13.5"
-              text-anchor="middle"
-              fill="${data.dhwBoost ? '#ffb703' : 'rgba(255, 255, 255, 0.85)'}"
-              font-size="8"
-              font-weight="700"
-              letter-spacing="0.2"
-            >
-              ${data.dhwBoost ? '⚡ 1x BOOST AKTIV' : '⚡ 1x WW-ANFORDERUNG'}
-            </text>
-          </g>
+          <text x="70" y="65" text-anchor="middle" fill="rgba(255, 255, 255, 0.7)" font-size="9">
+            ${data.dhwRequest ? 'LADUNG AKTIV' : 'SPEICHER'}
+          </text>
         </g>
 
         <!-- DHW Connecting Pipes & Pump M73 -->
@@ -370,11 +341,11 @@ export function renderScadaHydraulics(
         <path d="M 390 110 L 390 90" class="flow-pipe" stroke="${data.dhwColorTop}" />
         <path d="M 390 110 L 390 90" class="${data.dhwRequest && animEnabled ? 'flow-particles' : ''}" stroke="#ffffff" />
         ${data.dhwRequest
-          ? html`<polygon points="386,100 390,92 394,100" fill="${data.dhwColorTop}" />`
+          ? svg`<polygon points="386,100 390,92 394,100" fill="${data.dhwColorTop}" />`
           : ''}
 
         <!-- Pump M73 (Charge Pump) -->
-        <g
+        ${config.show_pump_m73 !== false && data.entityIds.pumpChargeM73 ? svg`<g
           id="pump-m73"
           class="svg-clickable"
           transform="translate(480, 52)"
@@ -386,7 +357,7 @@ export function renderScadaHydraulics(
             <circle cx="0" cy="0" r="2" fill="#ffffff" />
           </g>
           <text x="0" y="-18" text-anchor="middle" fill="${pumpChargeActive ? '#ffa500' : 'rgba(255, 255, 255, 0.6)'}" font-size="8" font-weight="600">M73</text>
-        </g>
+        </g>` : ''}
 
 
         <!-- ========================================== -->
@@ -399,7 +370,7 @@ export function renderScadaHydraulics(
           transform="translate(320, 365)"
           @click="${() => onEntityClick(data.entityIds.electricHeater)}"
         >
-          <rect x="0" y="0" width="140" height="50" rx="8" fill="rgba(0, 0, 0, 0.35)" stroke="${heaterActive ? '#ff4d4d' : 'rgba(255, 255, 255, 0.1)'}" stroke-width="1.5" class="${heaterActive ? 'heater-glow' : ''}" />
+          <rect x="0" y="0" width="140" height="50" rx="8" fill="rgba(0, 0, 0, 0.35)" stroke="${heaterActive ? '#ff4d4d' : 'rgba(255, 255, 255, 0.1)'}" stroke-width="1.5" class="${heaterActive && animEnabled ? 'heater-glow' : ''}" />
           <text x="70" y="16" text-anchor="middle" fill="${heaterActive ? '#ff4d4d' : 'rgba(255, 255, 255, 0.7)'}" font-size="9" font-weight="700">
             E-HEIZSTAB ${heaterActive ? 'AKTIV' : ''}
           </text>
@@ -410,7 +381,7 @@ export function renderScadaHydraulics(
 
         <!-- PV & Battery Badges -->
         ${config.show_pv !== false && data.pvSurplus !== undefined
-          ? html`
+          ? svg`
               <g
                 id="pv-indicator"
                 class="svg-clickable"
@@ -425,7 +396,7 @@ export function renderScadaHydraulics(
           : ''}
 
         ${config.show_battery !== false && data.batterySoc !== undefined
-          ? html`
+          ? svg`
               <g
                 id="battery-indicator"
                 class="svg-clickable"
@@ -502,7 +473,7 @@ export function renderScadaHydraulics(
             @click="${() => onEntityClick(data.entityIds.hkAMode)}"
           />
           <text x="100" y="20" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700" letter-spacing="0.5">
-            HEIZKREIS A (FUSSBODEN)
+            HEIZKREIS A
           </text>
 
           <!-- HK A Radiator / Floor Loop Icon -->
@@ -546,7 +517,7 @@ export function renderScadaHydraulics(
           </g>
 
           <!-- Circulation Pump M64 -->
-          <g
+          ${config.show_pump_m64 !== false && data.entityIds.pumpCirculationM64 ? svg`<g
             id="pump-m64"
             class="svg-clickable"
             transform="translate(50, 140)"
@@ -557,9 +528,17 @@ export function renderScadaHydraulics(
               <path d="M-5,0 L5,0 M0,-5 L0,5" stroke="${pumpCircActive ? '#00c8ff' : '#94a3b8'}" stroke-width="1.8" stroke-linecap="round" />
             </g>
             <text x="20" y="4" fill="rgba(255, 255, 255, 0.7)" font-size="8" font-weight="600">Zirkulation M64</text>
-          </g>
+          </g>` : ''}
         </g>
       </svg>
+    </div>
+    <div class="scada-actions">
+      <span class="scada-scroll-hint">Hydraulik seitlich verschieben</span>
+      ${data.entityIds.dhwBoost && onToggleEntity
+        ? html`<button class="dhw-boost" type="button" @click="${() => onToggleEntity(data.entityIds.dhwBoost)}">
+            ${data.dhwBoost ? '1× Warmwasser: aktiv' : '1× Warmwasser anfordern'}
+          </button>`
+        : ''}
     </div>
   `;
 }

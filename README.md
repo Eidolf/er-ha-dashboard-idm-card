@@ -22,8 +22,8 @@ A modern, SCADA-grade Home Assistant Lovelace custom card tailored specifically 
   - Fallback manual entity override via visual editor or YAML.
 - **🎨 Glassmorphism & Modern HA Design**:
   - Translucent blur backdrops, sleek glowing accents, and vector SVG graphics.
-  - Full support for Home Assistant dark and light themes.
-- **⚡ Hardware-Accelerated 60fps Animations**:
+  - Home Assistant theme plus selectable glass, dark, and light variants.
+- **⚡ Animated Hydraulics**:
   - **Dynamic Thermal Flow**: Flow lines dynamically change colors based on actual supply/return water temperature:
     - `Cold (<= 15°C)`: `#00C8FF`
     - `Cool (25°C)`: `#4DA8FF`
@@ -42,7 +42,7 @@ A modern, SCADA-grade Home Assistant Lovelace custom card tailored specifically 
   - **Compact View**: Compact dashboard (<300px height) for quick overview on mobile or dense dashboards.
   - **Diagnostics (Expert View)**: In-depth telemetry grid displaying ΔT spread, COP, operational percentages, and auxiliary states.
 - **🛠️ Lovelace Visual Editor**:
-  - Complete GUI configuration editor with live preview, toggles, and entity overrides.
+  - Configure entity overrides, pump visibility, room labels and ordering, and tile ordering in all views.
 
 ---
 
@@ -122,6 +122,53 @@ entities:
 show_rooms: true
 ```
 
+### 5. Renamed entities, rooms and display
+
+The editor can add existing `climate` or `sensor` entities as rooms, change their
+display names, and reorder them and the energy, compact and diagnostics tiles using the arrow buttons.
+These settings are saved with the card; they do not rename Home Assistant entities.
+Editing the room list fixes the displayed list to those selected; use **Automatische
+Raumerkennung wiederherstellen** to discover new matching rooms automatically again.
+
+For entities renamed with a common object-ID prefix, set `entity_prefix` to that
+prefix (without the domain). Automatic discovery then searches only matching
+entities and also tries the name with the prefix removed. This is not an
+integration-registry lookup: it cannot recover arbitrarily renamed entities.
+Map those explicitly, including entities outside the prefix, in the editor or YAML.
+An explicitly configured but missing entity is not silently replaced by another.
+
+```yaml
+type: custom:idm-heatpump-card
+theme: dark                   # auto, glass, dark, light
+entity_prefix: meine_anlage_
+show_pump_m15: false          # optional: also hide a present but unused pump
+show_pump_m73: true
+show_pump_m64: false
+entities:
+  cop_current: sensor.meine_anlage_cop
+  fan: sensor.meine_anlage_ventilator
+  dhw_boost: switch.meine_anlage_einmalige_ww_anforderung
+room_entities:                # explicit order; an empty list hides all rooms
+  - climate.wohnzimmer_neu
+  - climate.bad_neu
+room_names:
+  climate.wohnzimmer_neu: Wohnen
+metric_order: [thermal, cop, heat_today, heating, cooling, dhw, defrost]
+compact_order: [flow, return, cop, thermal, dhw, outdoor]
+expert_order: [circuit, pumps, dhw, system]
+```
+
+Only pumps with a matching entity are shown; the three switches above can also
+hide individual pumps whose entities exist. If no fan entity is found, the fan
+animation is inferred from compressor activity and is not a measured fan state.
+Automatic fan discovery requires an IDM/heat-pump entity name or a configured
+entity prefix; other fan entities can be selected explicitly with `entities.fan`.
+The one-time hot-water action is a separate button below the graphic and requires
+a `switch` or `button` entity. The graphic scrolls horizontally in narrow cards.
+Power sensors with `W` or `kW` units are converted for display; power sensors
+without a unit are assumed to report kW, except the immersion heater (W).
+Only actual daily energy and percentage sensors are shown as such.
+
 ---
 
 ## 📋 Entity Mapping Reference
@@ -157,9 +204,23 @@ npm install
 # Build production bundle
 npm run build
 
+# Run focused discovery tests
+npm test
+
 # Watch mode for rapid development
 npm run watch
 ```
+
+### Releases
+
+Stable releases use `vX.Y.Z` tags. Bump `package.json` and `package-lock.json`
+with `npm version X.Y.Z --no-git-tag-version`, rebuild `dist`, and merge the
+changes into `main`. The release workflow tests and builds the merged commit,
+checks the committed bundle, and creates the matching GitHub Release with the
+JavaScript and source map attached. Existing published releases are left
+untouched. Pull requests run the same validation without publishing. A matching
+stable tag on a commit already in `main` can also trigger
+the workflow; prerelease versions are not published automatically.
 
 ---
 

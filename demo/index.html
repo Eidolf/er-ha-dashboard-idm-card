@@ -113,6 +113,8 @@
     </div>
 
     <script>
+      (async () => {
+      await customElements.whenDefined('idm-heatpump-card');
       const mockHass = {
         states: {
           // Heatpump core
@@ -293,6 +295,7 @@
         document.body.appendChild(toast);
         setTimeout(() => toast.remove(), 2800);
       });
+      })();
     </script>
   </body>
 </html>

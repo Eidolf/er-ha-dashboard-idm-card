@@ -10,6 +10,7 @@ import { renderExpertView } from './components/expert-view';
 import { renderRoomsGrid } from './components/rooms-grid';
 import { renderEnergyBar } from './components/energy-bar';
 import { localize } from './localize/localize';
+import { version } from '../package.json';
 import './editor/idm-card-editor';
 
 // Register card in Lovelace custom card selector
@@ -23,7 +24,7 @@ import './editor/idm-card-editor';
 });
 
 console.info(
-  '%c IDM-HEATPUMP-CARD %c v1.0.0-pre7 ',
+  `%c IDM-HEATPUMP-CARD %c v${version} `,
   'color: white; background: #0084ff; font-weight: 700; border-radius: 4px 0 0 4px; padding: 2px 6px;',
   'color: #0084ff; background: rgba(0, 132, 255, 0.15); font-weight: 700; border-radius: 0 4px 4px 0; padding: 2px 6px;'
 );
@@ -33,6 +34,7 @@ export class IdmHeatpumpCard extends LitElement implements LovelaceCard {
   @property({ attribute: false }) public hass!: HomeAssistant;
   @state() private _config!: IdmCardConfig;
   @state() private _activeView: CardViewMode = 'system';
+  @state() private _actionError = '';
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
     return document.createElement('idm-heatpump-card-editor') as LovelaceCardEditor;
@@ -97,7 +99,7 @@ export class IdmHeatpumpCard extends LitElement implements LovelaceCard {
     }
 
     return html`
-      <ha-card>
+      <ha-card data-theme="${this._config.theme || 'auto'}" data-animations="${this._config.show_animation === false ? 'off' : 'on'}">
         <div class="card-container">
           <!-- Header -->
           ${this._config.show_header !== false
@@ -162,6 +164,7 @@ export class IdmHeatpumpCard extends LitElement implements LovelaceCard {
 
           <!-- View Body -->
           ${this._renderActiveView(data)}
+          ${this._actionError ? html`<div class="action-error" role="alert">${this._actionError}</div>` : ''}
         </div>
       </ha-card>
     `;
@@ -199,15 +202,19 @@ export class IdmHeatpumpCard extends LitElement implements LovelaceCard {
     fireEvent(this, 'hass-more-info', { entityId });
   }
 
-  private _handleToggleEntity(entityId?: string): void {
+  private async _handleToggleEntity(entityId?: string): Promise<void> {
     if (!entityId || !this.hass) return;
     const domain = entityId.split('.')[0];
-    if (domain === 'switch') {
-      this.hass.callService('switch', 'toggle', { entity_id: entityId });
-    } else if (domain === 'button') {
-      this.hass.callService('button', 'press', { entity_id: entityId });
-    } else {
-      this.hass.callService('homeassistant', 'toggle', { entity_id: entityId });
+    if (domain !== 'switch' && domain !== 'button') {
+      this._actionError = 'Warmwasseraktion benötigt eine switch- oder button-Entität.';
+      return;
+    }
+    this._actionError = '';
+    try {
+      await this.hass.callService(domain, domain === 'switch' ? 'toggle' : 'press', { entity_id: entityId });
+    } catch (error) {
+      console.error('Warmwasseraktion fehlgeschlagen:', error);
+      this._actionError = 'Warmwasseraktion fehlgeschlagen. Details stehen in der Browserkonsole.';
     }
   }
 

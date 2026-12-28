@@ -38,7 +38,33 @@ export const cardStyles = css`
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
+  ha-card[data-theme="dark"] {
+    --idm-bg-glass: #101c2a;
+    --idm-bg-glass-card: rgba(255, 255, 255, 0.07);
+    --ha-card-background: #101c2a;
+    --idm-text-primary: #f1f5f9;
+    --idm-text-secondary: #b9c9d9;
+  }
+  ha-card[data-theme="glass"] {
+    --ha-card-background: rgba(18, 26, 38, 0.85);
+    --idm-text-primary: #f1f5f9;
+    --idm-text-secondary: #b9c9d9;
+  }
+  ha-card[data-theme="light"] {
+    --ha-card-background: #f5f8fc;
+    --idm-bg-glass-card: rgba(15, 23, 42, 0.06);
+    --idm-border-glass: rgba(15, 23, 42, 0.18);
+    --idm-text-primary: #17283b;
+    --idm-text-secondary: #40546b;
+    --idm-text-muted: #526579;
+  }
+  ha-card[data-theme="light"] .energy-dashboard,
+  ha-card[data-theme="light"] .view-tabs { background: rgba(15, 23, 42, 0.06); }
+  ha-card[data-theme="light"] .view-tab.active { background: #dce8f4; color: #17283b; }
+  ha-card[data-theme="light"] .compact-view .telemetry-row { background: #e6edf5 !important; }
+
   .card-container {
+    container-type: inline-size;
     padding: 16px;
     display: flex;
     flex-direction: column;
@@ -144,6 +170,7 @@ export const cardStyles = css`
     background: currentColor;
     animation: pulseDot 1.8s infinite ease-in-out;
   }
+  ha-card[data-animations="off"] .status-dot { animation: none; }
 
   /* View Switcher */
   .view-tabs {
@@ -323,10 +350,13 @@ export const cardStyles = css`
   }
 
   /* Rotating Pump Impeller */
-  .rotating-pump {
+  .rotating-pump, .rotating-fan, .rotating-compressor {
+    transform-box: fill-box;
     transform-origin: center;
     animation: rotatePump 2s linear infinite;
   }
+  .rotating-fan { animation-duration: 1.2s; }
+  .rotating-compressor { animation-duration: 1.4s; }
 
   .pump-glow {
     filter: drop-shadow(0 0 8px rgba(0, 200, 255, 0.8));
@@ -342,20 +372,25 @@ export const cardStyles = css`
   }
 
   /* Rotating Compressor */
-  .rotating-compressor {
-    transform-origin: center;
-    animation: rotateCompressor 1.4s linear infinite;
+  .scada-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .scada-scroll-hint { display: none; color: var(--idm-text-secondary); font-size: 0.75rem; }
+  .action-error { color: #b91c1c; background: #fee2e2; border-radius: 8px; padding: 8px 12px; }
+  .dhw-boost {
+    min-height: 44px;
+    padding: 8px 14px;
+    color: var(--idm-text-primary);
+    background: rgba(255, 165, 0, 0.15);
+    border: 1px solid rgba(255, 165, 0, 0.6);
+    border-radius: 8px;
+    cursor: pointer;
+    font: inherit;
   }
 
-  @keyframes rotateCompressor {
-    from {
-      transform: rotate(0deg);
-    }
-    to {
-      transform: rotate(360deg);
-    }
+  @container (max-width: 600px) {
+    .scada-container { overflow-x: auto; overscroll-behavior-x: contain; }
+    .scada-svg { min-width: 760px; }
+    .scada-scroll-hint { display: inline; }
   }
-
   .electric-pulse {
     animation: electricPulse 1.2s ease-in-out infinite;
   }
@@ -418,6 +453,12 @@ export const cardStyles = css`
     100% {
       transform: scale(0.9);
       opacity: 0.7;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rotating-pump, .rotating-fan, .rotating-compressor, .flow-particles, .flow-particles.reverse, .heater-glow, .status-dot {
+      animation: none;
     }
   }
 

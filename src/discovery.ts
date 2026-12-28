@@ -14,7 +14,7 @@ export function getTemperatureColor(temp?: number): string {
   }
 
   const stops = [
-    { temp: 10, r: 0, g: 200, b: 255 },    // #00C8FF Cold Cyan
+    { temp: 15, r: 0, g: 200, b: 255 },    // #00C8FF Cold Cyan
     { temp: 25, r: 77, g: 168, b: 255 },   // #4DA8FF Cool Blue
     { temp: 40, r: 255, g: 165, b: 0 },    // #FFA500 Warm Orange
     { temp: 55, r: 255, g: 77, b: 77 },    // #FF4D4D Hot Red
@@ -67,20 +67,27 @@ export function isEntityOn(hass: HomeAssistant, entityId?: string): boolean {
 export function findEntity(
   hass: HomeAssistant,
   manualEntity: string | undefined,
-  patterns: (string | RegExp)[]
+  patterns: (string | RegExp)[],
+  prefix?: string
 ): string | undefined {
-  if (manualEntity && hass?.states[manualEntity]) {
-    return manualEntity;
-  }
+  if (manualEntity) return hass?.states[manualEntity] ? manualEntity : undefined;
 
-  const entityIds = Object.keys(hass?.states || {});
+  const entityIds = Object.keys(hass?.states || {}).filter((id) =>
+    !prefix || id.split('.')[1]?.startsWith(prefix)
+  );
+  const canonicalId = (id: string): string => {
+    if (!prefix) return id;
+    const dot = id.indexOf('.');
+    return `${id.slice(0, dot + 1)}${id.slice(dot + 1 + prefix.length).replace(/^_+/, '')}`;
+  };
 
   for (const pattern of patterns) {
     if (typeof pattern === 'string') {
-      const direct = entityIds.find((id) => id === pattern || id.includes(pattern));
+      const direct = entityIds.find((id) => id === pattern || canonicalId(id) === pattern)
+        || entityIds.find((id) => id.includes(pattern) || canonicalId(id).includes(pattern));
       if (direct) return direct;
     } else {
-      const match = entityIds.find((id) => pattern.test(id));
+      const match = entityIds.find((id) => pattern.test(id) || pattern.test(canonicalId(id)));
       if (match) return match;
     }
   }
@@ -88,11 +95,16 @@ export function findEntity(
   return undefined;
 }
 
+const findMatchingEntity = findEntity;
+
 /**
  * Discovers and parses all IDM system states and topology
  */
 export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): DiscoveredSystemData {
   const manual = config.entities || {};
+  const prefix = config.entity_prefix?.trim().replace(/^[^.]*\./, '');
+  const findEntity = (ha: HomeAssistant, entity: string | undefined, patterns: (string | RegExp)[]) =>
+    findMatchingEntity(ha, entity, patterns, prefix);
 
   // Core Heat Pump Entities
   const flowTempId = findEntity(hass, manual.flow_temp, [
@@ -110,14 +122,13 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
   const thermalPowerId = findEntity(hass, manual.thermal_power, [
     /sensor\.(idm_)?.*thermische_momentanleistung/i,
     /sensor\.(idm_)?.*thermal_power/i,
-    /sensor\.(idm_)?.*momentanleistung/i,
     'sensor.idm_warmepumpe_xero_thermische_momentanleistung',
   ]);
 
   const copCurrentId = findEntity(hass, manual.cop_current, [
-    /sensor\.(idm_)?.*(jahresarbeitszahl_)?cop(_momentan)?/i,
-    /sensor\.(idm_)?.*cop/i,
     'sensor.idm_warmepumpe_xero_jahresarbeitszahl_cop_momentan',
+    /sensor\.(idm_)?.*cop_(momentan|current)/i,
+    /sensor\.(idm_)?.*cop/i,
   ]);
 
   const compressorId = findEntity(hass, manual.compressor, [
@@ -126,6 +137,14 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
     /binary_sensor\.(idm_)?.*compressor/i,
     'binary_sensor.idm_warmepumpe_xero_verdichter_1',
   ]);
+
+  const fanPatterns = [
+    /^(fan|binary_sensor|sensor|switch)\.(idm_|warmepumpe_|heatpump_|heat_pump_).*(ventilator|luefter|luftungsventilator|fan)(_|$)/i,
+  ];
+  if (prefix) {
+    fanPatterns.push(/^(fan|binary_sensor|sensor|switch)\..*(ventilator|luefter|luftungsventilator|fan)(_|$)/i);
+  }
+  const fanId = findEntity(hass, manual.fan, fanPatterns);
 
   const outdoorTempId = findEntity(hass, manual.outdoor_temp, [
     /sensor\.(idm_)?.*aussentemperatur/i,
@@ -288,28 +307,24 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
 
   // Operational metrics
   const heatProducedTodayId = findEntity(hass, manual.heat_produced_today, [
-    /sensor\.(idm_)?.*warmemenge(_gesamt|_heute)?/i,
-    /sensor\.(idm_)?.*heat_energy/i,
+    /sensor\.(idm_)?.*warmemenge.*heute/i,
+    /sensor\.(idm_)?.*heat_energy.*today/i,
   ]);
 
   const heatingPctId = findEntity(hass, manual.heating_percentage, [
     /sensor\.(idm_)?.*heizen_prozent/i,
-    /sensor\.(idm_)?.*betriebsstunden_heizen/i,
   ]);
 
   const coolingPctId = findEntity(hass, manual.cooling_percentage, [
     /sensor\.(idm_)?.*kuhlen_prozent/i,
-    /sensor\.(idm_)?.*betriebsstunden_kuhlen/i,
   ]);
 
   const dhwPctId = findEntity(hass, manual.dhw_percentage, [
     /sensor\.(idm_)?.*warmwasser_prozent/i,
-    /sensor\.(idm_)?.*betriebsstunden_warmwasser/i,
   ]);
 
   const defrostPctId = findEntity(hass, manual.defrost_percentage, [
     /sensor\.(idm_)?.*abtauen_prozent/i,
-    /sensor\.(idm_)?.*betriebsstunden_abtauen/i,
   ]);
 
   // Values extraction
@@ -317,22 +332,39 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
   const returnTemp = getEntityNumeric(hass, returnTempId);
   const outdoorTemp = getEntityNumeric(hass, outdoorTempId);
   const copCurrent = getEntityNumeric(hass, copCurrentId);
-  const thermalPower = getEntityNumeric(hass, thermalPowerId);
-  const directElectricalPower = getEntityNumeric(hass, electricalPowerId);
+  const powerInKw = (id?: string): number | undefined => {
+    const value = getEntityNumeric(hass, id);
+    if (value === undefined || !id) return undefined;
+    const unit = hass.states[id]?.attributes?.unit_of_measurement;
+    return unit === 'W' ? value / 1000 : value;
+  };
+  const thermalPower = powerInKw(thermalPowerId);
+  const directElectricalPower = powerInKw(electricalPowerId);
   const electricalPower = directElectricalPower !== undefined
     ? directElectricalPower
     : (thermalPower !== undefined && copCurrent !== undefined && copCurrent > 0)
     ? parseFloat((thermalPower / copCurrent).toFixed(2))
     : undefined;
-  const pvProduction = getEntityNumeric(hass, pvProductionId);
+  const electricalPowerCalculated = directElectricalPower === undefined && electricalPower !== undefined;
+  const pvProduction = powerInKw(pvProductionId);
 
-  const compressorActive = isEntityOn(hass, compressorId) || (thermalPower !== undefined && thermalPower > 0.5);
+  const compressorState = getEntityState(hass, compressorId);
+  const compressorActive = compressorState !== undefined && compressorState !== 'unknown' && compressorState !== 'unavailable'
+    ? isEntityOn(hass, compressorId)
+    : thermalPower !== undefined && thermalPower > 0.5;
+  const fanState = getEntityState(hass, fanId);
+  const fanInferred = fanState === undefined || fanState === 'unknown' || fanState === 'unavailable';
+  const fanActive = fanInferred
+    ? compressorActive
+    : isEntityOn(hass, fanId) || (getEntityNumeric(hass, fanId) ?? 0) > 0;
   const heatRequest = isEntityOn(hass, heatRequestId);
   const coolRequest = isEntityOn(hass, coolRequestId);
 
   const dhwTempTop = getEntityNumeric(hass, dhwTopId);
   const dhwTempBottom = getEntityNumeric(hass, dhwBottomId);
-  const dhwTargetTemp = getEntityNumeric(hass, dhwTargetId);
+  const dhwTargetTemp = dhwTargetId?.startsWith('water_heater.')
+    ? hass.states[dhwTargetId]?.attributes?.temperature
+    : getEntityNumeric(hass, dhwTargetId);
   const dhwRequest = isEntityOn(hass, dhwRequestId);
   const dhwBoost = isEntityOn(hass, dhwBoostId);
 
@@ -347,41 +379,47 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
   const pumpCircActive = isEntityOn(hass, pumpCirculationM64Id) || (parseFloat(pumpCircVal || '0') > 0);
 
   // Heaters & PV
-  const electricHeaterPower = getEntityNumeric(hass, heaterPowerId);
+  const heaterPower = getEntityNumeric(hass, heaterPowerId);
+  const electricHeaterPower = heaterPower !== undefined && heaterPowerId && hass.states[heaterPowerId]?.attributes?.unit_of_measurement === 'kW'
+    ? heaterPower * 1000 : heaterPower;
   const electricHeaterActive = electricHeaterPower !== undefined && electricHeaterPower > 0;
-  const pvSurplus = getEntityNumeric(hass, pvSurplusId);
+  const pvSurplus = powerInKw(pvSurplusId);
   const batterySoc = getEntityNumeric(hass, batterySocId);
 
   // Discover Rooms / Zone modules
   const rooms: RoomZoneState[] = [];
-  const roomEntityCandidates = config.room_entities && config.room_entities.length > 0
+  const roomEntityCandidates = config.room_entities !== undefined
     ? config.room_entities
     : Object.keys(hass?.states || {}).filter(
-        (id) => id.startsWith('climate.zonenmodul_') || id.startsWith('climate.idm_zone_') || id.startsWith('sensor.zonenmodul_raum_')
+        (id) => {
+          const [domain, objectId] = id.split('.');
+          if (prefix && !objectId?.startsWith(prefix)) return false;
+          const name = prefix ? objectId.slice(prefix.length).replace(/^_+/, '') : objectId;
+          return (domain === 'climate' && (name.startsWith('zonenmodul_') || name.startsWith('idm_zone_')))
+            || (domain === 'sensor' && name.startsWith('zonenmodul_raum_'));
+        }
       );
-
-  const processedRooms = new Set<string>();
 
   for (const entityId of roomEntityCandidates) {
     const stateObj = hass?.states[entityId];
     if (!stateObj) continue;
 
     // Normalize room name
-    let roomName = stateObj.attributes.friendly_name || entityId.replace(/^(climate|sensor)\./, '').replace(/_/g, ' ');
-    roomName = roomName.replace(/Zonenmodul\s*/i, '').replace(/Klimagerät\s*/i, '').trim();
+    const configuredName = config.room_names?.[entityId]?.trim();
+    const defaultName = stateObj.attributes?.friendly_name || entityId.replace(/^(climate|sensor)\./, '').replace(/_/g, ' ');
+    const lookupName = defaultName.replace(/Zonenmodul\s*/i, '').replace(/Klimagerät\s*/i, '').trim();
+    const roomName = configuredName || lookupName;
 
-    if (processedRooms.has(roomName)) continue;
-    processedRooms.add(roomName);
-
-    const currentTemp = stateObj.attributes.current_temperature ?? getEntityNumeric(hass, entityId);
-    const targetTemp = stateObj.attributes.temperature;
+    const currentTemp = stateObj.attributes?.current_temperature ?? getEntityNumeric(hass, entityId);
+    const targetTemp = stateObj.attributes?.temperature;
 
     // Humidity resolution: from climate attribute, or matching humidity sensor
-    let humidity = stateObj.attributes.current_humidity;
+    let humidity = stateObj.attributes?.current_humidity;
     if (humidity === undefined) {
       const roomSlug = entityId.replace(/^(climate|sensor)\./, '');
+      const lookupSlug = lookupName.toLowerCase().replace(/\s+/g, '_');
       const humiditySensorId = Object.keys(hass?.states || {}).find(
-        (id) => (id.includes(roomSlug) || id.includes(roomName.toLowerCase().replace(/\s+/g, '_'))) &&
+        (id) => (id.includes(roomSlug) || (lookupSlug && id.includes(lookupSlug))) &&
                 (id.includes('feuchtigkeit') || id.includes('humidity') || id.includes('feuchte'))
       );
       if (humiditySensorId) {
@@ -389,20 +427,19 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
       }
     }
 
-    const hvacAction = stateObj.attributes.hvac_action || stateObj.state;
+    const hvacAction = stateObj.attributes?.hvac_action;
 
     let action: 'heating' | 'cooling' | 'idle' | 'off' = 'idle';
     let statusColor: 'orange' | 'blue' | 'grey' = 'grey';
 
-    if (hvacAction === 'heating' || (currentTemp !== undefined && targetTemp !== undefined && currentTemp < targetTemp && heatRequest)) {
+    if (stateObj.state === 'off') {
+      action = 'off';
+    } else if (hvacAction === 'heating' || (!hvacAction && currentTemp !== undefined && targetTemp !== undefined && currentTemp < targetTemp && heatRequest)) {
       action = 'heating';
       statusColor = 'orange';
-    } else if (hvacAction === 'cooling' || (currentTemp !== undefined && targetTemp !== undefined && currentTemp > targetTemp && coolRequest)) {
+    } else if (hvacAction === 'cooling' || (!hvacAction && currentTemp !== undefined && targetTemp !== undefined && currentTemp > targetTemp && coolRequest)) {
       action = 'cooling';
       statusColor = 'blue';
-    } else if (stateObj.state === 'off') {
-      action = 'off';
-      statusColor = 'grey';
     }
 
     rooms.push({
@@ -436,7 +473,10 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
     copCurrent,
     thermalPower,
     electricalPower,
+    electricalPowerCalculated,
     compressorActive,
+    fanActive,
+    fanInferred,
     heatRequest,
     coolRequest,
     operatingMode: getEntityState(hass, operatingModeId) || (heatRequest ? 'heating' : coolRequest ? 'cooling' : 'idle'),
@@ -507,6 +547,7 @@ export function discoverSystemData(hass: HomeAssistant, config: IdmCardConfig): 
       thermalPower: thermalPowerId,
       electricalPower: electricalPowerId,
       compressor: compressorId,
+      fan: fanId,
       heatRequest: heatRequestId,
       coolRequest: coolRequestId,
       operatingMode: operatingModeId,

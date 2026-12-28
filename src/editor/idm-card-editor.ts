@@ -3,11 +3,15 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { HomeAssistant, LovelaceCardEditor, fireEvent } from 'custom-card-helpers';
 import { IdmCardConfig } from '../types';
 import { localize } from '../localize/localize';
+import { discoverSystemData } from '../discovery';
+import { compactKeys, expertKeys, orderedKeys, orderedMetrics } from '../components/energy-bar';
 
 @customElement('idm-heatpump-card-editor')
 export class IdmHeatpumpCardEditor extends LitElement implements LovelaceCardEditor {
   @property({ attribute: false }) public hass!: HomeAssistant;
   @state() private _config!: IdmCardConfig;
+  @state() private _roomToAdd = '';
+  @state() private _roomError = '';
 
   public setConfig(config: IdmCardConfig): void {
     this._config = config;
@@ -25,6 +29,23 @@ export class IdmHeatpumpCardEditor extends LitElement implements LovelaceCardEdi
     ];
 
     const entities = this._config.entities || {};
+    const rooms = discoverSystemData(this.hass, this._config).rooms;
+    const roomIds = this._config.room_entities ?? rooms.map((room) => room.entity_id);
+    const metricOrder = orderedMetrics(this._config.metric_order);
+    const metricLabels: Record<string, string> = {
+      cop: 'COP', thermal: 'Thermische Leistung', heat_today: 'Wärme heute',
+      heating: 'Heizanteil', cooling: 'Kühlanteil', dhw: 'Warmwasseranteil', defrost: 'Abtauanteil',
+    };
+    const compactOrder = orderedKeys(compactKeys, this._config.compact_order);
+    const compactLabels: Record<string, string> = {
+      flow: 'Vorlauf', return: 'Rücklauf', cop: 'COP', thermal: 'Thermische Leistung',
+      dhw: 'Warmwasser', outdoor: 'Außentemperatur',
+    };
+    const expertOrder = orderedKeys(expertKeys, this._config.expert_order);
+    const expertLabels: Record<string, string> = {
+      circuit: 'Kältekreis & Verdichter', pumps: 'Pumpen & Hydraulik',
+      dhw: 'Warmwasser & HK A', system: 'System & Integration',
+    };
 
     return html`
       <div class="editor-container">
@@ -39,6 +60,23 @@ export class IdmHeatpumpCardEditor extends LitElement implements LovelaceCardEdi
             @input="${this._valueChanged}"
             placeholder="IDM Wärmepumpe"
           />
+        </div>
+
+        <div class="editor-row">
+          <label class="editor-label">Darstellung</label>
+          <select class="editor-select" .value="${this._config.theme || 'auto'}" .configValue="${'theme'}" @change="${this._valueChanged}">
+            <option value="auto">Home Assistant</option>
+            <option value="glass">Glas</option>
+            <option value="dark">Dunkel</option>
+            <option value="light">Hell</option>
+          </select>
+        </div>
+
+        <div class="editor-row">
+          <label class="editor-label">Entitätspräfix für automatische Erkennung</label>
+          <input class="editor-input" type="text" .value="${this._config.entity_prefix || ''}"
+            .configValue="${'entity_prefix'}" @change="${this._valueChanged}" placeholder="z. B. meine_wp_" />
+          <p class="editor-help-text">Optional: begrenzt die automatische Suche auf dieses Präfix. Manuelle Zuordnungen bleiben unabhängig.</p>
         </div>
 
         <!-- Default View -->
@@ -106,7 +144,70 @@ export class IdmHeatpumpCardEditor extends LitElement implements LovelaceCardEdi
             />
             ${localize('editor.show_energy_bar')}
           </label>
+          ${(['m15', 'm73', 'm64'] as const).map((pump) => html`
+            <label class="editor-checkbox-label">
+              <input type="checkbox" .checked="${this._config[`show_pump_${pump}`] !== false}"
+                .configValue="${`show_pump_${pump}`}" @change="${this._checkboxChanged}" />
+              Pumpe ${pump.toUpperCase()} anzeigen
+            </label>
+          `)}
         </div>
+
+        <div class="editor-section-header">Räume und Reihenfolge</div>
+        <p class="editor-help-text">Räume auswählen, umbenennen und mit den Pfeilen sortieren. Änderungen gelten nur für diese Karte.</p>
+        ${roomIds.map((id, index) => html`
+          <div class="editor-order-row">
+            <div class="editor-room">
+              <span class="editor-help-text">${id}${this.hass.states[id] ? '' : ' (nicht gefunden)'}</span>
+              <input class="editor-input" aria-label="Anzeigename für ${id}" placeholder="${rooms.find((room) => room.entity_id === id)?.name || id}"
+                .value="${this._config.room_names?.[id] || ''}" @change="${(event: Event) => this._setRoomName(id, (event.target as HTMLInputElement).value)}" />
+            </div>
+            <button type="button" aria-label="${id} nach oben" ?disabled="${index === 0}" @click="${() => this._moveRoom(roomIds, index, -1)}">↑</button>
+            <button type="button" aria-label="${id} nach unten" ?disabled="${index === roomIds.length - 1}" @click="${() => this._moveRoom(roomIds, index, 1)}">↓</button>
+            <button type="button" aria-label="${id} entfernen" @click="${() => this._setRoomIds(roomIds.filter((roomId) => roomId !== id))}">×</button>
+          </div>
+        `)}
+        <div class="editor-order-row">
+          <input class="editor-input editor-room" list="idm-room-entities" placeholder="climate.raum oder sensor.raum"
+            .value="${this._roomToAdd}" @input="${(event: Event) => { this._roomToAdd = (event.target as HTMLInputElement).value; this._roomError = ''; }}" />
+          <datalist id="idm-room-entities">
+            ${Object.keys(this.hass.states).filter((id) => id.startsWith('climate.') || id.startsWith('sensor.zonenmodul_raum_')).map((id) => html`<option value="${id}"></option>`)}
+          </datalist>
+          <button type="button" @click="${() => this._addRoom(roomIds)}">Hinzufügen</button>
+        </div>
+        ${this._roomError ? html`<p class="editor-error" role="alert">${this._roomError}</p>` : ''}
+        <button type="button" @click="${this._resetRooms}">Automatische Raumerkennung wiederherstellen</button>
+
+        <div class="editor-section-header">Reihenfolge der Energiekacheln</div>
+        ${metricOrder.map((key, index) => html`
+          <div class="editor-order-row">
+            <span class="editor-room">${metricLabels[key]}</span>
+            <button type="button" aria-label="${metricLabels[key]} nach oben" ?disabled="${index === 0}" @click="${() => this._moveMetric(metricOrder, index, -1)}">↑</button>
+            <button type="button" aria-label="${metricLabels[key]} nach unten" ?disabled="${index === metricOrder.length - 1}" @click="${() => this._moveMetric(metricOrder, index, 1)}">↓</button>
+          </div>
+        `)}
+
+        <div class="editor-section-header">Reihenfolge der Kompaktkacheln</div>
+        ${compactOrder.map((key, index) => html`
+          <div class="editor-order-row">
+            <span class="editor-room">${compactLabels[key]}</span>
+            <button type="button" aria-label="Kompakt ${compactLabels[key]} nach oben" ?disabled="${index === 0}"
+              @click="${() => this._moveTile('compact_order', compactOrder, index, -1)}">↑</button>
+            <button type="button" aria-label="Kompakt ${compactLabels[key]} nach unten" ?disabled="${index === compactOrder.length - 1}"
+              @click="${() => this._moveTile('compact_order', compactOrder, index, 1)}">↓</button>
+          </div>
+        `)}
+
+        <div class="editor-section-header">Reihenfolge der Diagnosekacheln</div>
+        ${expertOrder.map((key, index) => html`
+          <div class="editor-order-row">
+            <span class="editor-room">${expertLabels[key]}</span>
+            <button type="button" aria-label="Diagnose ${expertLabels[key]} nach oben" ?disabled="${index === 0}"
+              @click="${() => this._moveTile('expert_order', expertOrder, index, -1)}">↑</button>
+            <button type="button" aria-label="Diagnose ${expertLabels[key]} nach unten" ?disabled="${index === expertOrder.length - 1}"
+              @click="${() => this._moveTile('expert_order', expertOrder, index, 1)}">↓</button>
+          </div>
+        `)}
 
         <!-- Manual Entity Overrides (Optional) -->
         <div class="editor-section-header">Manuelle Entitätszuordnung (Optional)</div>
@@ -148,6 +249,12 @@ export class IdmHeatpumpCardEditor extends LitElement implements LovelaceCardEdi
             @input="${this._entityChanged}"
             placeholder="binary_sensor.idm_warmepumpe_xero_verdichter_1"
           />
+        </div>
+
+        <div class="editor-row">
+          <label class="editor-label">Ventilator (optional)</label>
+          <input type="text" class="editor-input" .value="${entities.fan || ''}" .entityKey="${'fan'}"
+            @input="${this._entityChanged}" placeholder="sensor.meine_wp_ventilator" />
         </div>
 
         <div class="editor-row">
@@ -273,6 +380,57 @@ export class IdmHeatpumpCardEditor extends LitElement implements LovelaceCardEdi
     `;
   }
 
+  private _setRoomIds(ids: string[]): void {
+    this._config = { ...this._config, room_entities: ids };
+    fireEvent(this, 'config-changed', { config: this._config });
+  }
+
+  private _moveRoom(ids: string[], index: number, direction: number): void {
+    const next = [...ids];
+    [next[index], next[index + direction]] = [next[index + direction], next[index]];
+    this._setRoomIds(next);
+  }
+
+  private _setRoomName(id: string, value: string): void {
+    const names = { ...this._config.room_names };
+    if (value.trim()) names[id] = value.trim();
+    else delete names[id];
+    this._config = { ...this._config, room_names: names };
+    fireEvent(this, 'config-changed', { config: this._config });
+  }
+
+  private _addRoom(ids: string[]): void {
+    const id = this._roomToAdd.trim();
+    if (!/^(climate|sensor)\./.test(id) || !this.hass.states[id]) {
+      this._roomError = 'Bitte eine vorhandene climate- oder sensor-Entität auswählen.';
+      return;
+    }
+    if (ids.includes(id)) {
+      this._roomError = 'Dieser Raum ist bereits in der Liste.';
+      return;
+    }
+    this._roomToAdd = '';
+    this._roomError = '';
+    this._setRoomIds([...ids, id]);
+  }
+
+  private _resetRooms(): void {
+    const { room_entities, ...config } = this._config;
+    this._config = config;
+    fireEvent(this, 'config-changed', { config: this._config });
+  }
+
+  private _moveMetric(order: string[], index: number, direction: number): void {
+    this._moveTile('metric_order', order, index, direction);
+  }
+
+  private _moveTile(field: 'metric_order' | 'compact_order' | 'expert_order', order: string[], index: number, direction: number): void {
+    const next = [...order];
+    [next[index], next[index + direction]] = [next[index + direction], next[index]];
+    this._config = { ...this._config, [field]: next };
+    fireEvent(this, 'config-changed', { config: this._config });
+  }
+
   private _valueChanged(ev: Event): void {
     if (!this._config || !this.hass) return;
     const target = ev.target as any;
@@ -371,5 +529,9 @@ export class IdmHeatpumpCardEditor extends LitElement implements LovelaceCardEdi
       font-size: 0.85rem;
       cursor: pointer;
     }
+    .editor-order-row { display: flex; align-items: center; gap: 6px; }
+    .editor-room { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .editor-order-row button { min-width: 32px; min-height: 36px; cursor: pointer; }
+    .editor-error { color: var(--error-color, #b91c1c); margin: 0; }
   `;
 }

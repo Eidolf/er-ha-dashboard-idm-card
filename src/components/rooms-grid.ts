@@ -27,7 +27,7 @@ export function renderRoomsGrid(
           const targetStr = room.target_temp !== undefined ? `Soll: ${room.target_temp.toFixed(1)}°` : '';
           const humStr = room.humidity !== undefined ? `${room.humidity.toFixed(0)} %` : '--';
 
-          const tileClass = `room-tile ${room.status_color || 'idle'}`;
+          const tileClass = `room-tile ${room.action === 'heating' || room.action === 'cooling' ? room.action : 'idle'}`;
 
           return html`
             <div
@@ -49,7 +49,7 @@ export function renderRoomsGrid(
                   <span>${humStr}</span>
                 </div>
                 <span class="room-mode-tag">
-                  ${room.action === 'heating' ? '♨ Heizen' : room.action === 'cooling' ? '❄ Kühlen' : 'Bereit'}
+                  ${room.action === 'heating' ? '♨ Heizen' : room.action === 'cooling' ? '❄ Kühlen' : room.action === 'off' ? 'Aus' : 'Bereit'}
                 </span>
               </div>
             </div>
