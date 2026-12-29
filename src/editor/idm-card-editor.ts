@@ -115,6 +115,18 @@ export class IdmHeatpumpCardEditor extends LitElement implements LovelaceCardEdi
         </div>
 
         <div class="editor-row">
+          <label class="editor-label" for="idm-hydraulic-style">${localize('editor.hydraulic_style')}</label>
+          <select id="idm-hydraulic-style" class="editor-select" .value="${this._config.hydraulic_style || 'classic'}"
+            .configValue="${'hydraulic_style'}" @change="${this._valueChanged}">
+            <option value="classic">${localize('editor.hydraulic_classic')}</option>
+            <option value="realistic">${localize('editor.hydraulic_realistic')}</option>
+            <option value="technical">${localize('editor.hydraulic_technical')}</option>
+            <option value="glass">${localize('editor.hydraulic_glass')}</option>
+          </select>
+          <p class="editor-help-text">${localize('editor.hydraulic_style_help')}</p>
+        </div>
+
+        <div class="editor-row">
           <label class="editor-label" for="idm-integration">${localize('integration.label')}</label>
           <select id="idm-integration" class="editor-select" .value="${this._config.integration_entry || ''}"
             .configValue="${'integration_entry'}" @change="${this._valueChanged}">

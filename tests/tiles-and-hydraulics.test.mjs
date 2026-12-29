@@ -115,3 +115,42 @@ test('schematic modules and connections follow available entities and explicit o
   assert.doesNotMatch(text(renderScadaHydraulics(empty, baseConfig, click)), /id="dhw-tank"|id="heating-circuit-a"/);
   assert.match(text(renderScadaHydraulics(empty, { ...baseConfig, show_dhw: true }, click)), /id="dhw-tank"/);
 });
+
+test('hydraulic styles retain live values, actions, module settings and animation behavior', () => {
+  const hass = { states: {
+    'sensor.idm_warmepumpe_vorlauf': state('35'),
+    'sensor.warmwasser_warmwasser_oben': state('50'),
+    'sensor.idm_ladepumpe_m73': state('on'),
+    'binary_sensor.idm_verdichter_1': state('on'),
+  } };
+  const data = discoverSystemData(hass, baseConfig);
+  const calls = [];
+  const render = (config) => renderScadaHydraulics(data, config, (id) => calls.push(id), (id) => calls.push(id));
+  const collectActions = (value) => {
+    if (typeof value === 'function') value();
+    else if (Array.isArray(value)) value.forEach(collectActions);
+    else if (value?.values) value.values.forEach(collectActions);
+  };
+  const original = render(baseConfig);
+  assert.match(text(original), /data-hydraulic-style="classic"/);
+  assert.equal(text(original), text(render({ ...baseConfig, hydraulic_style: 'classic' })));
+  collectActions(original);
+  const originalCalls = calls.splice(0);
+
+  for (const style of ['realistic', 'technical', 'glass']) {
+    const result = render({ ...baseConfig, hydraulic_style: style });
+    const output = text(result);
+    assert.match(output, new RegExp(`data-hydraulic-style="${style}"`));
+    assert.match(output, /35\.0°C/);
+    assert.match(output, /50\.0°C/);
+    assert.match(output, /id="pump-m73"/);
+    collectActions(result);
+    assert.deepEqual(calls.splice(0), originalCalls);
+
+    const hidden = text(render({
+      ...baseConfig, hydraulic_style: style, show_dhw: false,
+      show_heating_circuit: false, show_animation: false,
+    }));
+    assert.doesNotMatch(hidden, /id="dhw-tank"|id="heating-circuit-a"|flow-particles|rotating-compressor/);
+  }
+});
