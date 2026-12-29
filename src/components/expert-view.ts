@@ -1,6 +1,7 @@
 import { html, TemplateResult } from 'lit';
 import { DiscoveredSystemData, IdmCardConfig } from '../types';
 import { localize } from '../localize/localize';
+import { formatNumber } from '../format-number';
 import { expertKeys, orderedKeys } from './energy-bar';
 
 export function renderExpertView(
@@ -100,7 +101,7 @@ export function renderExpertView(
         >
           <span class="telemetry-label">E-Heizstab Leistung</span>
           <span class="telemetry-value" style="color: ${data.electricHeaterActive ? '#ff4d4d' : '#94a3b8'}">
-            ${data.electricHeaterPower !== undefined ? `${data.electricHeaterPower} W` : '--'}
+            ${data.electricHeaterPower !== undefined ? `${formatNumber(data.electricHeaterPower)} W` : '--'}
           </span>
         </div>
       </div>` : ''}

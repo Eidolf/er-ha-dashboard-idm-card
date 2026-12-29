@@ -182,6 +182,16 @@ export class IdmHeatpumpCardEditor extends LitElement implements LovelaceCardEdi
           <label class="editor-checkbox-label">
             <input
               type="checkbox"
+              .checked="${this._config.room_status_style === true}"
+              .configValue="${'room_status_style'}"
+              @change="${this._checkboxChanged}"
+            />
+            ${localize('editor.room_status_style')}
+          </label>
+
+          <label class="editor-checkbox-label">
+            <input
+              type="checkbox"
               .checked="${this._config.show_animation !== false}"
               .configValue="${'show_animation'}"
               @change="${this._checkboxChanged}"

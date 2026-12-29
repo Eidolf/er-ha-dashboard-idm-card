@@ -6,7 +6,8 @@ import { localize } from '../localize/localize';
 export function renderRoomsGrid(
   rooms: RoomZoneState[],
   hass: HomeAssistant,
-  onRoomClick?: (entityId: string) => void
+  onRoomClick?: (entityId: string) => void,
+  advancedStatusStyle = false
 ): TemplateResult {
   if (!rooms || rooms.length === 0) {
     return html``;
@@ -27,7 +28,12 @@ export function renderRoomsGrid(
           const targetStr = room.target_temp !== undefined ? `Soll: ${room.target_temp.toFixed(1)}°` : '';
           const humStr = room.humidity !== undefined ? `${room.humidity.toFixed(0)} %` : '--';
 
-          const tileClass = `room-tile ${room.action === 'heating' || room.action === 'cooling' ? room.action : 'idle'}`;
+          const actionClass = room.action === 'heating' || room.action === 'cooling' || room.action === 'off'
+            ? room.action
+            : 'idle';
+          const tileClass = ['room-tile', advancedStatusStyle ? 'status-advanced' : '', actionClass]
+            .filter(Boolean)
+            .join(' ');
 
           return html`
             <div

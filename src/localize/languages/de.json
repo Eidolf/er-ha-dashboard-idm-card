@@ -82,6 +82,7 @@
     "hydraulic_glass": "Glas / futuristisch",
     "hydraulic_style_help": "Unabhängig vom Karten-Theme; betrifft die Hydraulikansicht.",
     "show_rooms": "Räume anzeigen",
+    "room_status_style": "Erweiterte Raumstatusfarben (Rot/Grün/Blau)",
     "show_pv": "PV / Solar anzeigen",
     "show_battery": "Batterie anzeigen",
     "show_animation": "Partikel-Animationen aktivieren",

@@ -38,7 +38,7 @@ A modern, SCADA-grade Home Assistant Lovelace custom card tailored specifically 
   - **Domestic Hot Water Cylinder**: Stratified vertical temperature gradient (Top & Bottom) with charging wave effect.
 - **🏢 Dynamic Zone / Room Modules**:
   - Automatically renders all detected rooms/zones (`climate.zonenmodul_*`).
-  - Room tiles indicate status color: **Orange** (Heating), **Blue** (Cooling), **Grey** (Idle).
+  - Room status styles are selectable: the original orange heating treatment, or animated red/green/blue status borders for heating, ready and off.
   - Direct interaction: Clicking any room opens its Home Assistant climate dialog.
 - **📊 Adaptive Multi-View**:
   - **Hydraulics (System View)**: Complete hydraulic schematic diagram with live flows, rooms, and energy KPIs.
@@ -164,6 +164,8 @@ An explicitly configured but missing entity is not silently replaced by another.
 type: custom:idm-heatpump-card
 theme: dark                   # auto, glass, dark, light
 hydraulic_style: realistic    # classic (default), realistic, technical, glass
+room_status_style: true       # optional red/green/blue status; false keeps original heating/ready and dims off rooms
+show_animation: true          # also controls room status animations
 entity_prefix: meine_anlage_
 show_pump_m15: false          # optional: also hide a present but unused pump
 show_pump_m73: true
@@ -213,6 +215,9 @@ circuit in the graphic default to automatic display based on available entities,
 but can be forced visible or hidden. An absent or hidden pump is omitted; the
 remaining connection is schematic only. Entity presence does **not** establish
 the actual installation, flow paths or whether a pump is physically absent.
+The room-status style can be switched with `room_status_style`; room animations
+follow the existing `show_animation` option and respect reduced-motion settings.
+Numeric sensor tiles display at most two decimal places.
 
 ```yaml
 type: custom:idm-heatpump-card
