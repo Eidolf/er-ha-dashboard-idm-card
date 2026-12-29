@@ -164,7 +164,7 @@ An explicitly configured but missing entity is not silently replaced by another.
 type: custom:idm-heatpump-card
 theme: dark                   # auto, glass, dark, light
 hydraulic_style: realistic    # classic (default), realistic, technical, glass
-room_status_style: true       # optional red/green/blue room status style; false keeps the original colors
+room_status_style: true       # optional red/green/blue status; false keeps original heating/ready and dims off rooms
 show_animation: true          # also controls room status animations
 entity_prefix: meine_anlage_
 show_pump_m15: false          # optional: also hide a present but unused pump

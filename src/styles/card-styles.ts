@@ -553,8 +553,7 @@ export const cardStyles = css`
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .rotating-pump, .rotating-fan, .rotating-compressor, .flow-particles, .flow-particles.reverse, .heater-glow, .status-dot,
-    .room-tile.heating, .room-tile.idle, .room-tile.status-advanced::before, .room-tile.status-advanced.off {
+    .rotating-pump, .rotating-fan, .rotating-compressor, .flow-particles, .flow-particles.reverse, .heater-glow, .status-dot {
       animation: none;
     }
   }
@@ -693,6 +692,13 @@ export const cardStyles = css`
   ha-card[data-animations="off"] .room-tile.status-advanced.off,
   ha-card[data-animations="off"] .room-tile.status-advanced::before {
     animation: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .room-tile,
+    .room-tile::before {
+      animation: none !important;
+    }
   }
 
   .room-name {

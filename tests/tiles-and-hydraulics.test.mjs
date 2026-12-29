@@ -21,7 +21,9 @@ async function load(path) {
   `;
   // energy-bar defines the same ordering helpers itself.
   const prefix = path.includes('energy-bar')
-    ? `const html = (strings, ...values) => ({ strings, values }); const localize = key => key; const formatNumber = value => Number.isFinite(value) ? value.toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 2 }) : String(value);`
+    ? `const html = (strings, ...values) => ({ strings, values }); const localize = key => key; ${(
+      await load('../src/format-number.ts')
+    ).formatNumber.toString()};`
     : path.includes('format-number')
     ? ''
     : helpers;
@@ -65,18 +67,20 @@ test('energy tiles support custom entities, visibility, ordering, names and unav
     'sensor.cycles': state('123', { friendly_name: 'Cycles', unit_of_measurement: 'cycles' }),
     'sensor.hours': state('unavailable', { friendly_name: 'Hours', unit_of_measurement: 'h' }),
     'sensor.energy': state('12.3456789012', { friendly_name: 'Energy', unit_of_measurement: 'kWh' }),
+    'sensor.large_energy': state('9007199254740993', { friendly_name: 'Large Energy', unit_of_measurement: 'Wh' }),
   } };
   const config = {
     ...baseConfig,
     hidden_metrics: ['cop', 'heating'],
-    energy_entities: [{ entity: 'sensor.cycles', name: 'Takte' }, { entity: 'sensor.hours' }, { entity: 'sensor.energy' }, { entity: 'sensor.missing' }],
-    metric_order: ['entity:sensor.hours', 'entity:sensor.cycles', 'entity:sensor.energy'],
+    energy_entities: [{ entity: 'sensor.cycles', name: 'Takte' }, { entity: 'sensor.hours' }, { entity: 'sensor.energy' }, { entity: 'sensor.large_energy' }, { entity: 'sensor.missing' }],
+    metric_order: ['entity:sensor.hours', 'entity:sensor.cycles', 'entity:sensor.energy', 'entity:sensor.large_energy'],
   };
   const result = text(renderEnergyBar(discoverSystemData(hass, config), config, hass, click));
   assert.doesNotMatch(result, /common\.cop|metrics\.heating_hours/);
   assert.match(result, /Takte/);
   assert.match(result, /123 cycles/);
   assert.match(result, /12\.35 kWh/);
+  assert.match(result, /9007199254740993 Wh/);
   assert.match(result, /Hours/);
   assert.match(result, /sensor\.missing/);
   assert.match(result, /--/);
@@ -85,6 +89,9 @@ test('energy tiles support custom entities, visibility, ordering, names and unav
 
 test('numeric display values are rounded to no more than two decimal places', () => {
   assert.equal(formatNumber(12.3456789012), '12.35');
+  assert.equal(formatNumber('12.3456789012'), '12.35');
+  assert.equal(formatNumber('9007199254740993'), '9007199254740993');
+  assert.equal(formatNumber('9.999e2'), '999.9');
   assert.equal(formatNumber(12), '12');
   assert.equal(formatNumber(Number.NaN), 'NaN');
 });

@@ -37,8 +37,7 @@ export function renderEnergyBar(
   for (const item of config.energy_entities || []) {
     const state = hass.states[item.entity];
     const raw = state?.state;
-    const numericRaw = raw ? Number(raw) : Number.NaN;
-    const displayValue = Number.isFinite(numericRaw) ? formatNumber(numericRaw) : raw;
+    const displayValue = raw ? formatNumber(raw) : raw;
     const value = raw && raw !== 'unknown' && raw !== 'unavailable'
       ? `${displayValue}${state.attributes.unit_of_measurement ? ` ${state.attributes.unit_of_measurement}` : ''}` : '--';
     metrics[`entity:${item.entity}`] = {
