@@ -521,8 +521,40 @@ export const cardStyles = css`
     }
   }
 
+  @property --room-status-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+  }
+
+  @keyframes roomStatusSpin {
+    to { --room-status-angle: 360deg; }
+  }
+
+  @keyframes roomHeatingPulse {
+    0%, 100% { box-shadow: inset 3px 0 #ffa500, 0 0 3px rgba(255, 165, 0, 0.12); }
+    50% { box-shadow: inset 3px 0 #ffa500, 0 0 9px rgba(255, 165, 0, 0.3); }
+  }
+
+  @keyframes roomReadyWave {
+    0%, 100% { background-position: 100% 0, 0 0; }
+    50% { background-position: 0 0, 0 0; }
+  }
+
+  @keyframes roomReadyBlink {
+    0%, 4%, 8%, 100% { box-shadow: 0 0 0 rgba(16, 185, 129, 0); }
+    2%, 6% { box-shadow: 0 0 12px rgba(16, 185, 129, 0.55); }
+  }
+
+  @keyframes roomFrostShiver {
+    0%, 74%, 78%, 82%, 100% { translate: 0 0; }
+    75%, 79% { translate: -1px 0; }
+    77%, 81% { translate: 1px 0; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .rotating-pump, .rotating-fan, .rotating-compressor, .flow-particles, .flow-particles.reverse, .heater-glow, .status-dot {
+    .rotating-pump, .rotating-fan, .rotating-compressor, .flow-particles, .flow-particles.reverse, .heater-glow, .status-dot,
+    .room-tile.heating, .room-tile.idle, .room-tile.status-advanced::before, .room-tile.status-advanced.off {
       animation: none;
     }
   }
@@ -582,6 +614,85 @@ export const cardStyles = css`
 
   .room-tile.idle {
     border-left: 3px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .room-tile:not(.status-advanced).off {
+    opacity: 0.58;
+  }
+
+  .room-tile:not(.status-advanced).heating {
+    animation: roomHeatingPulse 3s ease-in-out infinite;
+  }
+
+  .room-tile:not(.status-advanced).idle {
+    background:
+      linear-gradient(110deg, transparent 20%, rgba(16, 185, 129, 0.08) 40%, rgba(16, 185, 129, 0.16) 50%, rgba(16, 185, 129, 0.08) 60%, transparent 80%),
+      var(--idm-bg-glass-card);
+    background-size: 220% 100%, auto;
+    animation: roomReadyWave 7s ease-in-out infinite;
+  }
+
+  .room-tile.status-advanced {
+    border-color: transparent;
+  }
+
+  .room-tile.status-advanced::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    padding: 2px;
+    border-radius: inherit;
+    background: conic-gradient(
+      from var(--room-status-angle),
+      var(--room-status-color) 0deg 150deg,
+      #ffffff 155deg 165deg,
+      var(--room-status-color) 180deg 330deg,
+      #ffffff 335deg 345deg,
+      transparent 350deg
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    animation: roomStatusSpin 5s linear infinite;
+  }
+
+  .room-tile > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .room-tile.status-advanced.heating {
+    --room-status-color: #ef4444;
+    background: rgba(239, 68, 68, 0.07);
+  }
+
+  .room-tile.status-advanced.idle {
+    --room-status-color: #10b981;
+    background: rgba(16, 185, 129, 0.07);
+    animation: roomReadyBlink 8s ease-in-out infinite;
+  }
+
+  .room-tile.status-advanced.off {
+    --room-status-color: #3b82f6;
+    background: rgba(59, 130, 246, 0.07);
+    animation: roomFrostShiver 8s step-end infinite;
+  }
+
+  .room-tile.status-advanced.cooling {
+    border-left-color: var(--idm-accent-cold);
+  }
+
+  .room-tile.status-advanced.cooling::before {
+    display: none;
+  }
+
+  ha-card[data-animations="off"] .room-tile.heating,
+  ha-card[data-animations="off"] .room-tile.idle,
+  ha-card[data-animations="off"] .room-tile.status-advanced.off,
+  ha-card[data-animations="off"] .room-tile.status-advanced::before {
+    animation: none;
   }
 
   .room-name {

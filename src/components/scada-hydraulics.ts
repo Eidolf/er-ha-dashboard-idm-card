@@ -1,6 +1,7 @@
 import { html, svg, TemplateResult } from 'lit';
 import { DiscoveredSystemData, IdmCardConfig } from '../types';
 import { localize } from '../localize/localize';
+import { formatNumber } from '../format-number';
 
 export function renderScadaHydraulics(
   data: DiscoveredSystemData,
@@ -37,7 +38,7 @@ export function renderScadaHydraulics(
   const hkATargetStr = data.hkA.targetFlow !== undefined ? `${data.hkA.targetFlow.toFixed(1)}°C` : '--';
   const powerStr = data.thermalPower !== undefined ? `${data.thermalPower.toFixed(1)} kW` : '--';
   const copStr = data.copCurrent !== undefined ? data.copCurrent.toFixed(2) : '--';
-  const heaterPowerStr = data.electricHeaterPower !== undefined ? `${data.electricHeaterPower} W` : '--';
+  const heaterPowerStr = data.electricHeaterPower !== undefined ? `${formatNumber(data.electricHeaterPower)} W` : '--';
 
   return html`
     <div class="scada-container" data-hydraulic-style="${config.hydraulic_style || 'classic'}">

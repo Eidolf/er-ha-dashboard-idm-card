@@ -209,7 +209,12 @@ export class IdmHeatpumpCard extends LitElement implements LovelaceCard {
           ${renderScadaHydraulics(data, this._config, handleEntity, handleToggle)}
           ${renderEnergyBar(data, this._config, this.hass, handleEntity)}
           ${this._config.show_rooms !== false
-            ? renderRoomsGrid(data.rooms, this.hass, (entityId) => this._handleEntityClick(entityId))
+            ? renderRoomsGrid(
+                data.rooms,
+                this.hass,
+                (entityId) => this._handleEntityClick(entityId),
+                this._config.room_status_style === true
+              )
             : ''}
         `;
     }

@@ -15,10 +15,15 @@ async function load(path) {
     const compactKeys = ['flow', 'return', 'cop', 'thermal', 'dhw', 'outdoor'];
     const expertKeys = ['circuit', 'pumps', 'dhw', 'system'];
     const orderedKeys = (keys, order) => [...new Set([...(order || []).filter(key => keys.includes(key)), ...keys])];
+    const formatNumber = value => Number.isFinite(value)
+      ? value.toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 2 })
+      : String(value);
   `;
   // energy-bar defines the same ordering helpers itself.
   const prefix = path.includes('energy-bar')
-    ? `const html = (strings, ...values) => ({ strings, values }); const localize = key => key;`
+    ? `const html = (strings, ...values) => ({ strings, values }); const localize = key => key; const formatNumber = value => Number.isFinite(value) ? value.toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 2 }) : String(value);`
+    : path.includes('format-number')
+    ? ''
     : helpers;
   return import(`data:text/javascript;base64,${Buffer.from(prefix + compiled).toString('base64')}`);
 }
@@ -46,6 +51,8 @@ const { renderEnergyBar } = await load('../src/components/energy-bar.ts');
 const { renderCompactView } = await load('../src/components/compact-view.ts');
 const { renderExpertView } = await load('../src/components/expert-view.ts');
 const { renderScadaHydraulics } = await load('../src/components/scada-hydraulics.ts');
+const { renderRoomsGrid } = await load('../src/components/rooms-grid.ts');
+const { formatNumber } = await load('../src/format-number.ts');
 
 const state = (value, attributes = {}) => ({ state: value, attributes });
 const baseConfig = { type: 'custom:idm-heatpump-card' };
@@ -57,21 +64,47 @@ test('energy tiles support custom entities, visibility, ordering, names and unav
     'sensor.idm_heizen_prozent': state('60'),
     'sensor.cycles': state('123', { friendly_name: 'Cycles', unit_of_measurement: 'cycles' }),
     'sensor.hours': state('unavailable', { friendly_name: 'Hours', unit_of_measurement: 'h' }),
+    'sensor.energy': state('12.3456789012', { friendly_name: 'Energy', unit_of_measurement: 'kWh' }),
   } };
   const config = {
     ...baseConfig,
     hidden_metrics: ['cop', 'heating'],
-    energy_entities: [{ entity: 'sensor.cycles', name: 'Takte' }, { entity: 'sensor.hours' }, { entity: 'sensor.missing' }],
-    metric_order: ['entity:sensor.hours', 'entity:sensor.cycles'],
+    energy_entities: [{ entity: 'sensor.cycles', name: 'Takte' }, { entity: 'sensor.hours' }, { entity: 'sensor.energy' }, { entity: 'sensor.missing' }],
+    metric_order: ['entity:sensor.hours', 'entity:sensor.cycles', 'entity:sensor.energy'],
   };
   const result = text(renderEnergyBar(discoverSystemData(hass, config), config, hass, click));
   assert.doesNotMatch(result, /common\.cop|metrics\.heating_hours/);
   assert.match(result, /Takte/);
   assert.match(result, /123 cycles/);
+  assert.match(result, /12\.35 kWh/);
   assert.match(result, /Hours/);
   assert.match(result, /sensor\.missing/);
   assert.match(result, /--/);
   assert.ok(result.indexOf('Hours') < result.indexOf('Takte'));
+});
+
+test('numeric display values are rounded to no more than two decimal places', () => {
+  assert.equal(formatNumber(12.3456789012), '12.35');
+  assert.equal(formatNumber(12), '12');
+  assert.equal(formatNumber(Number.NaN), 'NaN');
+});
+
+test('room tiles distinguish heating, ready and off across both status styles', () => {
+  const rooms = [
+    { entity_id: 'climate.heat', name: 'Heat', action: 'heating' },
+    { entity_id: 'climate.ready', name: 'Ready', action: 'idle' },
+    { entity_id: 'climate.off', name: 'Off', action: 'off' },
+  ];
+  const original = text(renderRoomsGrid(rooms, { states: {} }));
+  assert.match(original, /room-tile heating/);
+  assert.match(original, /room-tile idle/);
+  assert.match(original, /room-tile off/);
+  assert.doesNotMatch(original, /status-advanced/);
+
+  const advanced = text(renderRoomsGrid(rooms, { states: {} }, undefined, true));
+  assert.match(advanced, /room-tile status-advanced heating/);
+  assert.match(advanced, /room-tile status-advanced idle/);
+  assert.match(advanced, /room-tile status-advanced off/);
 });
 
 test('compact and diagnostics cards can be hidden and missing COP is omitted throughout', () => {

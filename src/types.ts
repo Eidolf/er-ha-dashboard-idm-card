@@ -82,6 +82,7 @@ export interface IdmCardConfig extends LovelaceCardConfig {
   integration_entry?: string;
   entity_prefix?: string;
   show_rooms?: boolean;
+  room_status_style?: boolean;
   show_pv?: boolean;
   show_battery?: boolean;
   show_animation?: boolean;

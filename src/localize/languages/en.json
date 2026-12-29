@@ -82,6 +82,7 @@
     "hydraulic_glass": "Glass / futuristic",
     "hydraulic_style_help": "Independent of the card theme; applies to the hydraulics view.",
     "show_rooms": "Show Rooms",
+    "room_status_style": "Advanced room status colors (red/green/blue)",
     "show_pv": "Show PV / Solar",
     "show_battery": "Show Battery",
     "show_animation": "Enable Flow Animations",

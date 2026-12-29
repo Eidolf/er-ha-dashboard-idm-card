@@ -2,6 +2,7 @@ import { html, TemplateResult } from 'lit';
 import { HomeAssistant } from 'custom-card-helpers';
 import { DiscoveredSystemData, IdmCardConfig } from '../types';
 import { localize } from '../localize/localize';
+import { formatNumber } from '../format-number';
 
 export const metricKeys = ['cop', 'thermal', 'heat_today', 'heating', 'cooling', 'dhw', 'defrost'] as const;
 export const compactKeys = ['flow', 'return', 'cop', 'thermal', 'dhw', 'outdoor'] as const;
@@ -36,8 +37,10 @@ export function renderEnergyBar(
   for (const item of config.energy_entities || []) {
     const state = hass.states[item.entity];
     const raw = state?.state;
+    const numericRaw = raw ? Number(raw) : Number.NaN;
+    const displayValue = Number.isFinite(numericRaw) ? formatNumber(numericRaw) : raw;
     const value = raw && raw !== 'unknown' && raw !== 'unavailable'
-      ? `${raw}${state.attributes.unit_of_measurement ? ` ${state.attributes.unit_of_measurement}` : ''}` : '--';
+      ? `${displayValue}${state.attributes.unit_of_measurement ? ` ${state.attributes.unit_of_measurement}` : ''}` : '--';
     metrics[`entity:${item.entity}`] = {
       label: item.name?.trim() || state?.attributes.friendly_name || item.entity,
       value,
