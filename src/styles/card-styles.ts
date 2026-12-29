@@ -521,12 +521,6 @@ export const cardStyles = css`
     }
   }
 
-  @property --room-status-angle {
-    syntax: '<angle>';
-    initial-value: 0deg;
-    inherits: false;
-  }
-
   @keyframes roomStatusSpin {
     to { --room-status-angle: 360deg; }
   }
@@ -643,7 +637,7 @@ export const cardStyles = css`
     padding: 2px;
     border-radius: inherit;
     background: conic-gradient(
-      from var(--room-status-angle),
+      from var(--room-status-angle, 0deg),
       var(--room-status-color) 0deg 150deg,
       #ffffff 155deg 165deg,
       var(--room-status-color) 180deg 330deg,

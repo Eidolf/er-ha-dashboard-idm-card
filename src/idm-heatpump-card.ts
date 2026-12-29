@@ -14,6 +14,28 @@ import { localize } from './localize/localize';
 import { version } from '../package.json';
 import './editor/idm-card-editor';
 
+const cssPropertyRegistry = CSS as typeof CSS & {
+  registerProperty?: (property: {
+    name: string;
+    syntax: string;
+    inherits: boolean;
+    initialValue: string;
+  }) => void;
+};
+
+try {
+  cssPropertyRegistry.registerProperty?.({
+    name: '--room-status-angle',
+    syntax: '<angle>',
+    inherits: false,
+    initialValue: '0deg',
+  });
+} catch (error) {
+  if (!(error instanceof DOMException) || error.name !== 'InvalidModificationError') {
+    throw error;
+  }
+}
+
 // Register card in Lovelace custom card selector
 (window as any).customCards = (window as any).customCards || [];
 (window as any).customCards.push({
