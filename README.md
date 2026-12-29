@@ -25,6 +25,7 @@ A modern, SCADA-grade Home Assistant Lovelace custom card tailored specifically 
   - Translucent blur backdrops, sleek glowing accents, and vector SVG graphics.
   - Home Assistant theme plus selectable glass, dark, and light variants.
 - **⚡ Animated Hydraulics**:
+  - Four independently selectable graphic styles: original, realistic, technical, and futuristic glass.
   - **Dynamic Thermal Flow**: Flow lines dynamically change colors based on actual supply/return water temperature:
     - `Cold (<= 15°C)`: `#00C8FF`
     - `Cool (25°C)`: `#4DA8FF`
@@ -162,6 +163,7 @@ An explicitly configured but missing entity is not silently replaced by another.
 ```yaml
 type: custom:idm-heatpump-card
 theme: dark                   # auto, glass, dark, light
+hydraulic_style: realistic    # classic (default), realistic, technical, glass
 entity_prefix: meine_anlage_
 show_pump_m15: false          # optional: also hide a present but unused pump
 show_pump_m73: true
@@ -201,6 +203,11 @@ its Home Assistant details. Explicitly added entities can belong to any
 integration. Unavailable or missing entities display `--`.
 
 The editor also controls visibility and order of compact and diagnostics tiles.
+The hydraulic graphic style can be selected in the editor or with
+`hydraulic_style`, independently of the card's `theme`. Existing cards keep
+the original `classic` graphic unless another style is selected. The
+realistic style is an illustrative, IDM-inspired design, not an exact model.
+All styles use the same live values, actions, animation and module settings.
 When no COP entity exists, COP is omitted from all views. The tank and heating
 circuit in the graphic default to automatic display based on available entities,
 but can be forced visible or hidden. An absent or hidden pump is omitted; the

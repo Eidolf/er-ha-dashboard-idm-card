@@ -2,6 +2,7 @@ import { LovelaceCardConfig } from 'custom-card-helpers';
 
 export type CardViewMode = 'system' | 'compact' | 'expert';
 export type CardThemeMode = 'glass' | 'dark' | 'light' | 'auto';
+export type HydraulicStyle = 'classic' | 'realistic' | 'technical' | 'glass';
 
 export interface IdmManualEntities {
   // Heat Pump Core
@@ -76,6 +77,7 @@ export interface IdmCardConfig extends LovelaceCardConfig {
   title?: string;
   view?: CardViewMode;
   theme?: CardThemeMode;
+  hydraulic_style?: HydraulicStyle;
   device?: string; // 'auto' or specific device ID/prefix
   integration_entry?: string;
   entity_prefix?: string;

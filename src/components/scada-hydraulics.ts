@@ -40,7 +40,7 @@ export function renderScadaHydraulics(
   const heaterPowerStr = data.electricHeaterPower !== undefined ? `${data.electricHeaterPower} W` : '--';
 
   return html`
-    <div class="scada-container">
+    <div class="scada-container" data-hydraulic-style="${config.hydraulic_style || 'classic'}">
       <svg class="scada-svg" viewBox="0 0 920 480" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <!-- Gradients -->
@@ -58,6 +58,21 @@ export function renderScadaHydraulics(
           <linearGradient id="sourceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stop-color="rgba(0, 200, 255, 0.15)" />
             <stop offset="100%" stop-color="rgba(0, 132, 255, 0.05)" />
+          </linearGradient>
+
+          <linearGradient id="idm-metal" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#b9c5cb" />
+            <stop offset="20%" stop-color="#f8fafb" />
+            <stop offset="75%" stop-color="#e4eaed" />
+            <stop offset="100%" stop-color="#aebdc5" />
+          </linearGradient>
+          <linearGradient id="idm-metal-side" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#aab8bf" />
+            <stop offset="100%" stop-color="#6e808a" />
+          </linearGradient>
+          <linearGradient id="idm-glass-panel" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#29485c" stop-opacity="0.9" />
+            <stop offset="100%" stop-color="#142334" stop-opacity="0.95" />
           </linearGradient>
 
           <!-- Glow Filters -->
@@ -84,6 +99,10 @@ export function renderScadaHydraulics(
         <!-- 1. LEFT: HEAT SOURCE (Air / Ground Source) -->
         <!-- ========================================== -->
         <g id="heat-source" transform="translate(40, 140)">
+          ${config.hydraulic_style === 'realistic' ? svg`
+            <path d="M 4 0 L 16 -9 H 128 L 120 0 Z" fill="#f8fafb" stroke="#adbdc5" pointer-events="none" />
+            <path d="M 120 0 L 128 -9 V 170 L 120 180 Z" fill="url(#idm-metal-side)" stroke="#8699a2" pointer-events="none" />
+          ` : ''}
           <!-- Source Chassis -->
           <rect
             x="0"
@@ -168,6 +187,10 @@ export function renderScadaHydraulics(
         <!-- 2. CENTER: HEAT PUMP HOUSING              -->
         <!-- ========================================== -->
         <g id="heat-pump-unit" transform="translate(260, 110)">
+          ${config.hydraulic_style === 'realistic' ? svg`
+            <path d="M 4 0 L 18 -10 H 272 L 260 0 Z" fill="#f8fafb" stroke="#adbdc5" pointer-events="none" />
+            <path d="M 260 0 L 272 -10 V 228 L 260 240 Z" fill="url(#idm-metal-side)" stroke="#8699a2" pointer-events="none" />
+          ` : ''}
           <!-- Main Chassis -->
           <rect
             x="0"
@@ -181,6 +204,11 @@ export function renderScadaHydraulics(
             class="svg-clickable"
             @click="${() => onEntityClick(data.entityIds.operatingMode)}"
           />
+
+          ${config.hydraulic_style === 'realistic' ? svg`
+            <path d="M 16 194 H 244" stroke="#b4c3ca" stroke-width="1" pointer-events="none" />
+            <rect x="6" y="7" width="4" height="18" rx="2" fill="#e8753d" pointer-events="none" />
+          ` : ''}
 
           <!-- Title Bar with Interactive Operating Mode Selector -->
           <g

@@ -295,6 +295,71 @@ export const cardStyles = css`
     filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.4));
   }
 
+  .scada-container[data-hydraulic-style="realistic"] {
+    background: linear-gradient(145deg, #f3f6f7, #d8e2e8);
+    border-color: #b7c8d0;
+  }
+  .scada-container[data-hydraulic-style="technical"] {
+    background-color: #f7fafc;
+    background-image: linear-gradient(#e1e9ee 1px, transparent 1px), linear-gradient(90deg, #e1e9ee 1px, transparent 1px);
+    background-size: 24px 24px;
+    border-color: #c9d8e0;
+  }
+  .scada-container[data-hydraulic-style="glass"] {
+    background: radial-gradient(circle at 50% 35%, #193c50, #101320 80%);
+    border-color: #416d80;
+  }
+  .scada-container[data-hydraulic-style="realistic"] .scada-svg {
+    filter: drop-shadow(0 5px 5px rgba(41, 65, 77, 0.22));
+  }
+  .scada-container[data-hydraulic-style="technical"] .scada-svg {
+    filter: none;
+  }
+
+  .scada-container:is([data-hydraulic-style="realistic"], [data-hydraulic-style="technical"]) .scada-svg text {
+    fill: #263f4e;
+  }
+  .scada-container:is([data-hydraulic-style="realistic"], [data-hydraulic-style="technical"]) .scada-svg rect[fill^="rgba(0, 0, 0,"] {
+    fill: #f1f6f8;
+    stroke: #b6c8d1;
+  }
+  .scada-container:is([data-hydraulic-style="realistic"], [data-hydraulic-style="technical"]) .flow-pipe-bg {
+    stroke: #b5c5ce;
+    stroke-width: 9;
+  }
+  .scada-container[data-hydraulic-style="realistic"] :is(#heat-source, #heat-pump-unit, #dhw-tank, #heating-circuit-a) > rect:first-of-type {
+    fill: url(#idm-metal);
+    stroke: #8ea3ad;
+  }
+  .scada-container[data-hydraulic-style="realistic"] #heat-pump-unit > g:first-of-type > rect {
+    fill: #263943;
+  }
+  .scada-container[data-hydraulic-style="realistic"] #heat-pump-unit > g:first-of-type > text {
+    fill: #f4fafc;
+  }
+  .scada-container:is([data-hydraulic-style="realistic"], [data-hydraulic-style="glass"]) #heat-pump-unit > g:first-of-type > g text {
+    fill: #b7ffe6;
+  }
+  .scada-container[data-hydraulic-style="realistic"] #heating-circuit-a > rect:nth-of-type(2) {
+    fill: #d3dfe4;
+  }
+  .scada-container[data-hydraulic-style="technical"] :is(#heat-source, #heat-pump-unit, #dhw-tank, #heating-circuit-a) > rect:first-of-type {
+    fill: #ffffff;
+    stroke: #91aebc;
+  }
+  .scada-container[data-hydraulic-style="technical"] :is(#heat-pump-unit > g:first-of-type, #heating-circuit-a) > rect {
+    fill: #e6f0f5;
+    stroke: #aac3ce;
+  }
+  .scada-container[data-hydraulic-style="glass"] :is(#heat-source, #heat-pump-unit, #heating-circuit-a) > rect:first-of-type {
+    fill: url(#idm-glass-panel);
+    stroke: #55c5df;
+    stroke-opacity: 0.65;
+  }
+  .scada-container[data-hydraulic-style="glass"] .flow-pipe {
+    filter: drop-shadow(0 0 5px currentColor);
+  }
+
   /* SVG Animations & Effects */
   .flow-pipe {
     fill: none;
